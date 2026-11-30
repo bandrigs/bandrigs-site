@@ -118,7 +118,7 @@ function connect(request, env) {
   const state = crypto.randomUUID();
   const auth = new URL(`${ACCOUNTS}/oauth/v2/org/auth`);
   auth.search = new URLSearchParams({ scope: SCOPES, client_id: env.ZPAY_CLIENT_ID.trim(), soid: 'zohopay.' + account(env), response_type: 'code', redirect_uri: `${url.origin}/api/zpay/oauth`, access_type: 'offline', prompt: 'consent', state }).toString();
-  return new Response(null, { status: 302, headers: { location: auth.toString(), 'set-cookie': `zpay_state=${state}; Path=/api/zpay; HttpOnly; Secure; SameSite=Lax; Max-Age=600`, 'cache-control': 'no-store' } });
+  return new Response(null, { status: 302, headers: { location: auth.toString(), 'set-cookie': `zpay_state=${state}; Path=/api/zpay; HttpOnly; Secure; SameSite=Lax; Max-Age=3600`, 'cache-control': 'no-store' } });
 }
 
 async function oauthCallback(request, env) {
