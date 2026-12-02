@@ -60,6 +60,13 @@ export default {
       if (request.method !== 'POST') return json({ error: 'Method not allowed.' }, 405);
       try { return await startCheckout(request, env); } catch (e) { console.log('pay start error', String(e)); return json({ error: 'Something went wrong. Please call us.' }, 500); }
     }
+    if (url.pathname === '/assets/logo-wordmark.png') {
+      // Brand logo for Zoho templates and emails: allow other sites to load it.
+      const r = await env.ASSETS.fetch(request);
+      const res = new Response(r.body, r);
+      res.headers.set('access-control-allow-origin', '*');
+      return res;
+    }
     return env.ASSETS.fetch(request);
   },
 };
