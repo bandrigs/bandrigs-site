@@ -259,10 +259,11 @@ page('/plan/', {
 </form></div></section>`,
 });
 
-// Payments. Customers stay on bandrigs.com: /_worker.js (Cloudflare) creates a Zoho Payments session with the
-// ZPAY_* settings, and payment.js opens Zoho's secure checkout window over this page.
-// Card and bank numbers go straight to Zoho and never touch this site.
-// HELCIM_PAY_URL is the old Helcim hosted page, kept only as a backup link if Zoho's window can't start.
+// Payments. Customers stay on bandrigs.com: /_worker.js (Cloudflare) starts a HelcimPay.js checkout with the
+// HELCIM_API_TOKEN secret, and payment.js opens Helcim's secure checkout window over this page.
+// Card and bank numbers go straight to Helcim and never touch this site.
+// HELCIM_PAY_URL is Helcim's own hosted page, kept as a fallback if the popup can't start.
+// (Dec 2 2026: moved back from Zoho Payments to Helcim at Ken's request.)
 const HELCIM_PAY_URL = 'https://bandrigs.myhelcim.com/hosted/?token=c464d05109ce78075f0cdd';
 const PAY_V = ver('payment.js');
 const payMethods = [
@@ -294,9 +295,9 @@ page('/payment/', {
 <label class="field"><span>Amount (USD) <i aria-hidden="true">*</i></span><span class="pay-amount"><span aria-hidden="true">$</span><input name="amount" inputmode="decimal" required aria-required="true" placeholder="0.00" autocomplete="off"></span></label>
 <p class="error" id="pay-error" role="alert" hidden></p>
 <button class="btn btn-primary pay-btn" type="submit">Continue to payment ${arrow}</button>
-<p class="small muted">A secure Zoho Payments checkout opens right here. Choose bank transfer or card. We never see or store your full card or bank account number.</p>
+<p class="small muted">A secure Helcim checkout opens right here. Choose bank transfer or card. We never see or store your full card or bank account number.</p>
 <p class="small muted">If you pay by bank transfer, you authorize BandRigs to debit your account for this payment, and to credit it back to fix any error. To revoke this, email <a href="mailto:${EMAIL}">${EMAIL}</a>.</p>
-<noscript><p class="small">JavaScript is off. Please call <a href="tel:${TEL}">${PHONE}</a> and we’ll send you a payment link.</p></noscript>
+<noscript><p class="small">JavaScript is off. <a href="${HELCIM_PAY_URL}" rel="noopener">Pay on our Helcim payment page</a> instead.</p></noscript>
 </form>
 <div id="pay-done" class="sent" tabindex="-1" hidden><p class="label ok">Payment received</p><h2>Thank you.</h2><p class="lead" data-done-line></p><dl class="specs compact" data-done-specs></dl><p class="muted">We’ll confirm by email. Questions? Call <a href="tel:${TEL}" style="white-space:nowrap">${PHONE}</a>.</p></div>
 </div>
@@ -306,7 +307,7 @@ page('/payment/', {
 <ol class="steps pay-steps">${paySteps.map(([t, d], i) => `<li><span class="step-n">0${i + 1}</span><h3>${t}</h3><p class="muted">${d}</p></li>`).join('')}</ol>
 <p class="small muted pay-terms">Quotes are good for 14 days. Builds with gear you buy yourself, playback tracks and the support plan have their own schedules. See our <a href="/terms/">Terms of Service</a>.</p>
 </div></section>
-<script src="https://static.zohocdn.com/zpay/zpay-js/v1/zpayments.js" defer></script><script src="/payment.js?v=${PAY_V}" defer></script>`,
+<script src="https://secure.helcim.app/helcim-pay/services/start.js" defer></script><script src="/payment.js?v=${PAY_V}" defer></script>`,
 });
 
 // 404
@@ -352,7 +353,7 @@ page('/privacy/', {
     ['The short version', `<p>We collect only what you send us so we can reply and plan your rig. We do not sell your information, we do not use advertising trackers on this site, and there is no newsletter.</p>`],
     ['What we collect', `<ul><li><strong>Details you send us:</strong> your name, email, phone, band or act name, band size, timing, the rig you’re interested in, the gear you own and any message, through the Plan my rig form, email or phone.</li><li><strong>Rig finder answers:</strong> your answers are kept in your own browser for the current visit so the form can include them. They are only sent to us if you submit the form.</li><li><strong>Basic technical data:</strong> like any website, our host receives your IP address and browser details when pages load, for security and to keep the site running.</li></ul>`],
     ['How we use it', `<p>We use your details to reply to you, plan and quote your rig, deliver and support it, send invoices and keep business records. We contact you only about your inquiry or order.</p>`],
-    ['Who we share it with', `<p>We use a small number of service providers to run the business. Each handles your data only to provide its service to us:</p><ul><li><strong>Zoho CRM</strong> stores form submissions and customer records.</li><li><strong>Google Workspace</strong> handles our email.</li><li><strong>Zoho Payments</strong> processes card and bank payments made on this site. We never see or store your full card or bank account number.</li><li><strong>Cloudflare</strong> hosts this website.</li><li><strong>Google Fonts</strong> serves the site’s fonts, so Google receives your IP address when pages load.</li><li><strong>Our SMS provider</strong> delivers text messages you have agreed to receive.</li><li><strong>Shipping carriers</strong> receive your name, address and phone to deliver your rig.</li></ul><p>We do not sell, rent or share your personal information with third parties for their marketing. We may also share information if the law requires it.</p>`],
+    ['Who we share it with', `<p>We use a small number of service providers to run the business. Each handles your data only to provide its service to us:</p><ul><li><strong>Zoho CRM</strong> stores form submissions and customer records.</li><li><strong>Google Workspace</strong> handles our email.</li><li><strong>Helcim</strong> processes card and bank payments made on this site. We never see or store your full card or bank account number.</li><li><strong>Cloudflare</strong> hosts this website.</li><li><strong>Google Fonts</strong> serves the site’s fonts, so Google receives your IP address when pages load.</li><li><strong>Our SMS provider</strong> delivers text messages you have agreed to receive.</li><li><strong>Shipping carriers</strong> receive your name, address and phone to deliver your rig.</li></ul><p>We do not sell, rent or share your personal information with third parties for their marketing. We may also share information if the law requires it.</p>`],
     ['Text messages (SMS)', `<p>If you give us your mobile number and agree to receive texts, we use it only to message you about your inquiry, quote, build, delivery and support. Message frequency varies. Message and data rates may apply. Reply STOP to opt out at any time, or HELP for help.</p><p><strong>No mobile information will be shared with third parties or affiliates for marketing or promotional purposes.</strong> Text messaging opt-in data and consent are never shared with any third parties. Our messaging provider processes your number only to deliver our messages to you.</p>`],
     ['Cookies', `<p>This site does not use advertising or analytics cookies. The rig finder uses your browser’s session storage, which clears when you close the tab.</p>`],
     ['How long we keep it', `<p>We keep inquiry details for as long as they are useful to follow up, and customer and order records for as long as tax and business rules require.</p>`],
