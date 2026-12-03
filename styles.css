@@ -334,3 +334,4 @@ p.rig-sub{margin:0 0 var(--s4)}
 .church-steps h3{font-size:var(--fs-h3);margin:0 0 var(--s1)}.church-steps p{margin:0}
 @media (max-width:900px){.church-head-grid{grid-template-columns:1fr;gap:var(--s6)}}
 @media (max-width:720px){.compare-top{display:none}.compare-row{grid-template-columns:1fr;gap:var(--s2)}.compare-tag{display:block;margin-bottom:2px}}
+.church-why h2{max-width:16ch}.church-exp{margin-bottom:var(--s4)}

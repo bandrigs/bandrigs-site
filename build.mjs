@@ -253,7 +253,7 @@ const churchRigs = [
 ];
 page('/churches/', {
   title: 'In-Ear Monitor Systems for Churches & Worship Teams | BandRigs',
-  description: 'Rolling in-ear monitor rigs for worship teams and portable churches. Every musician’s mix is saved, so Sunday setup and soundcheck take minutes. Built by BandRigs, shipped US-wide.',
+  description: 'Rolling in-ear monitor rigs for worship teams and portable churches, from a team that has planted three churches. Every musician’s mix is saved, so Sunday setup takes minutes. Shipped US-wide.',
   image: '/assets/og.jpg',
   schema: [churchFaqSchema, crumbs([['Home', '/'], ['Churches', '/churches/']]), { '@context': 'https://schema.org', '@type': 'Service', name: 'In-ear monitor systems for churches and worship teams', serviceType: 'Church in-ear monitor and live sound rack design and build', audience: { '@type': 'Audience', audienceType: 'Churches and worship teams' }, areaServed: 'US', provider: { '@id': SITE + '/#org' }, offers: churchRigs.filter(([k]) => packages[k].amount).map(([k]) => ({ '@type': 'Offer', name: fullName(packages[k]), url: `${SITE}/systems/${k}/`, priceSpecification: { '@type': 'PriceSpecification', minPrice: packages[k].amount, priceCurrency: 'USD' } })) }],
   body: `<section class="page-head church-head"><div class="wrap church-head-grid"><div>
@@ -261,12 +261,12 @@ page('/churches/', {
 <h1>In-ear rigs for worship teams.</h1>
 <p class="lead">One rolling rack with the mixer, stage box and in-ear transmitters, wired and labeled. Every musician’s mix is saved, so setup and soundcheck take minutes instead of the whole morning.</p>
 <div class="actions"><a class="btn btn-primary" href="/plan/?system=band&amp;team=church">Plan a church rig ${arrow}</a><a class="btn btn-secondary" href="tel:${TEL}">Call ${PHONE}</a></div>
-<p class="small muted church-note">For portable churches, volunteer teams and sanctuaries anywhere in the US. Rigs from ${packages.compact.price}, gear and build included.</p></div>
+<p class="small muted church-note">Built by a team that has planted three churches. For portable churches, volunteer teams and sanctuaries anywhere in the US. Rigs from ${packages.compact.price}, gear and build included.</p></div>
 <figure class="church-hero"><picture><source media="(max-width:720px)" srcset="/assets/worship-live-service-m.webp"><img src="/assets/worship-live-service.webp" alt="Worship band leading a Sunday service with in-ear monitors, with a BandRigs rolling rack mixer and wireless in-ear transmitters beside the keyboard" width="1672" height="941" fetchpriority="high"></picture><figcaption class="label">Sunday service · rack beside the keys, every player on in-ears</figcaption></figure>
 </div></section>
 
 <section class="section tight" aria-labelledby="why-church-title"><div class="wrap two-col church-why">
-<div><h2 id="why-church-title">Built for teams that change every week.</h2><p class="muted">Most worship teams are volunteers, the lineup rotates, and in a portable church the whole stage goes up and comes down every Sunday. Wedges make that harder: someone rebuilds the monitor mixes, the stage gets loud, and the room mix suffers for it. A BandRigs rack keeps everything that matters set up between services.</p></div>
+<div><h2 id="why-church-title">We’ve planted three churches. We know what Sunday takes.</h2><p class="lead church-exp">Our team has helped plant three churches, so we’ve lived the early load-in, the rented room and the volunteer worship team that changes every week.</p><p class="muted">That’s why we build church rigs the way we do. In a portable church the whole stage goes up and comes down every Sunday, and even in a sanctuary the lineup rotates. Wedges make it harder: someone rebuilds the monitor mixes, the stage gets loud and the room mix suffers. A BandRigs rack keeps everything that matters set up between services, so your team can focus on leading worship.</p></div>
 <ul class="ticks">
 <li>Each musician hears their own mix and adjusts it from their phone over the rig’s Wi-Fi</li>
 <li>Mixes stay saved, so whoever serves this week gets their own mix back</li>
