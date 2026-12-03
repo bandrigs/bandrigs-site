@@ -63,7 +63,7 @@ ${socials('head-social')}
 <footer class="site-footer"><div class="wrap foot-grid">
 <div><a class="logo" href="/" aria-label="BandRigs home"><svg class="logo-mark" viewBox="0 0 100 100" width="34" height="34" aria-hidden="true"><g fill="none" stroke="#8ec5ff" stroke-width="5" stroke-linecap="round"><rect x="8.5" y="4.5" width="83" height="76" rx="12"/><path d="M8.5 30.5h83M8.5 55.5h83M17 81v8M83 81v8"/></g><g fill="#8ec5ff"><circle cx="20" cy="17.5" r="3.3"/><circle cx="80" cy="17.5" r="3.3"/><circle cx="20" cy="43" r="3.3"/><circle cx="80" cy="43" r="3.3"/><circle cx="20" cy="68" r="3.3"/><circle cx="80" cy="68" r="3.3"/><circle cx="17" cy="92.5" r="4.5"/><circle cx="83" cy="92.5" r="4.5"/></g></svg><span class="logo-text">Band<span>Rigs</span></span></a><p class="muted">Custom live mixing and in-ear monitor rigs, designed and built for your band.</p></div>
 <div><p class="label">Talk to us</p><p><a href="tel:${TEL}">${PHONE}</a><br><a href="mailto:${EMAIL}">${EMAIL}</a><br><a href="/payment/">Make a payment</a></p></div>
-<div><p class="label">Rigs</p><p>${order.map(k => `<a href="/systems/${k}/">${packages[k].name}</a>`).join('<br>')}</p></div>
+<div><p class="label">Rigs</p><p>${order.map(k => `<a href="/systems/${k}/">${packages[k].name}</a>`).join('<br>')}<br><a href="/churches/">For churches</a></p></div>
 <div><p class="label">Follow the builds</p><p class="socials">
 <a href="https://www.youtube.com/@bandrigs/videos" rel="noopener" target="_blank">YouTube</a><br>
 <a href="https://www.instagram.com/bandrigs/" rel="noopener" target="_blank">Instagram</a><br>
@@ -175,7 +175,7 @@ ${servicesBlock('h3')}
 <div class="section-head split"><div><p class="label">Churches &amp; worship teams</p><h2 id="worship-title">In-ear monitor rigs for worship teams.</h2></div><p class="muted">Volunteer musicians, a different lineup every week and, in portable churches, a full setup and teardown every Sunday. Every player’s in-ear mix stays saved in the rig, so the stage sounds the same each service and soundcheck takes minutes, not the whole morning.</p></div>
 <figure class="wide-shot"><picture><source media="(max-width:720px)" srcset="/assets/worship-live-service-m.webp"><img src="/assets/worship-live-service.webp" alt="Worship band leading a Sunday service with in-ear monitors, with a BandRigs rolling rack mixer and wireless in-ear transmitters beside the keyboard" loading="lazy" width="1672" height="941"></picture><figcaption class="label">Sunday service · rack beside the keys, every player on in-ears</figcaption></figure>
 <div class="worship-shots"><figure><img src="/assets/worship-soundcheck.webp" alt="Church worship team soundcheck in a sanctuary, musicians on in-ear monitors with a BandRigs rolling rack on stage" loading="lazy" width="1100" height="619"><figcaption class="label">Sanctuary soundcheck · mixes recalled, not rebuilt</figcaption></figure><figure><img src="/assets/portable-church-soundcheck.webp" alt="Portable church worship band soundchecking in a school gym on a stage riser, with a BandRigs rolling rack and in-ear monitor transmitters" loading="lazy" width="1100" height="619"><figcaption class="label">Portable church · rolls in and out every Sunday</figcaption></figure></div>
-<a class="quiet worship-link" href="/systems/custom/">See ${packages.custom.name}, our custom builds for churches ${arrow}</a>
+<a class="quiet worship-link" href="/churches/">See in-ear rigs for churches ${arrow}</a>
 </div></section>
 
 <section class="section work" aria-labelledby="work-title"><div class="wrap work-grid">
@@ -226,6 +226,84 @@ ${p.upgrades ? `<section class="section tight"><div class="wrap"><div class="sec
 ${ctaBand()}`,
   });
 }
+
+// Churches & worship teams landing page (Dec 2026 marketing plan: setup-every-week churches)
+const churchFaqs = [
+  ['Can volunteers run it?', 'Yes. That is who we design it for. The rack arrives wired and labeled, every musician’s mix is saved, and we hand over a setup guide written for the person who sets up on Sunday, not for an audio engineer. Each player adjusts their own in-ear mix from their phone, so the sound volunteer isn’t chasing monitor requests during the service.'],
+  ['Our lineup changes every week. Does that work?', 'Yes. Mixes are saved in the rig and recalled for whoever is playing, so the bass player who serves twice a month gets their own mix back instead of starting over. We set this up with your team before the rig ships.'],
+  ['We’re a portable church. How long does setup take?', 'Much less than with wedges. The mixer, stage box and in-ear transmitters live in one rolling rack, so setup is power, the network cable to the stage box and your input lines. Teardown is the reverse: disconnect, close the lids and roll it back into the trailer.'],
+  ['Does it work with our sanctuary or rented-room sound system?', 'Yes. The rig can feed your house system, or run the room itself if there isn’t one. Splitting to an existing front-of-house console is planned in your design so both mixes stay independent.'],
+  ['Can we keep the in-ears or mixer we already own?', 'Yes. We look at what you have first and only replace what doesn’t fit the plan. Keeping gear that still works lowers your price.'],
+  ['Can click and tracks go to the band but not the room?', 'Yes. Click, cues and tracks can run from the same rack and go only to the players’ in-ears, while the congregation hears the tracks you choose.'],
+  ['Do you work with churches outside your area?', 'Yes. We plan on calls and video, build and test the rig on our bench, and ship it ready to plug in anywhere in the US.'],
+];
+const churchFaqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: churchFaqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
+const sundayRows = [
+  ['Load-in', 'Wedges, amps, a snake and a cable for every speaker', 'Roll in the rack, connect power, the stage box and your lines'],
+  ['Monitor mixes', 'Rebuilt by the sound volunteer every week', 'Saved in the rig and recalled for each musician'],
+  ['Soundcheck', 'Long, loud and shared by the whole team', 'A quick line check while each player sets their own ears'],
+  ['Stage volume', 'Wedges spill into the room and fight the house mix', 'A quiet stage and a cleaner mix for the congregation'],
+  ['Teardown', 'Coil, sort and pack every cable again', 'Disconnect, close the lids, roll it out'],
+];
+const churchRigs = [
+  ['compact', 'Worship leaders and duos leading smaller gatherings, youth nights or campus services'],
+  ['band', 'Worship teams of 3 to 6, with four wireless in-ear packs included and room for two more'],
+  ['complete', 'Portable churches that run the whole service from the rack: house mix, in-ears and stage connections'],
+  ['custom', 'Larger teams, more than 16 mixes, or a system several volunteers share. Planned with your team, then quoted'],
+];
+page('/churches/', {
+  title: 'In-Ear Monitor Systems for Churches & Worship Teams | BandRigs',
+  description: 'Rolling in-ear monitor rigs for worship teams and portable churches. Every musician’s mix is saved, so Sunday setup and soundcheck take minutes. Built by BandRigs, shipped US-wide.',
+  image: '/assets/og.jpg',
+  schema: [churchFaqSchema, crumbs([['Home', '/'], ['Churches', '/churches/']]), { '@context': 'https://schema.org', '@type': 'Service', name: 'In-ear monitor systems for churches and worship teams', serviceType: 'Church in-ear monitor and live sound rack design and build', audience: { '@type': 'Audience', audienceType: 'Churches and worship teams' }, areaServed: 'US', provider: { '@id': SITE + '/#org' }, offers: churchRigs.filter(([k]) => packages[k].amount).map(([k]) => ({ '@type': 'Offer', name: fullName(packages[k]), url: `${SITE}/systems/${k}/`, priceSpecification: { '@type': 'PriceSpecification', minPrice: packages[k].amount, priceCurrency: 'USD' } })) }],
+  body: `<section class="page-head church-head"><div class="wrap church-head-grid"><div>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <span>Churches</span></nav>
+<h1>In-ear rigs for worship teams.</h1>
+<p class="lead">One rolling rack with the mixer, stage box and in-ear transmitters, wired and labeled. Every musician’s mix is saved, so setup and soundcheck take minutes instead of the whole morning.</p>
+<div class="actions"><a class="btn btn-primary" href="/plan/?system=band&amp;team=church">Plan a church rig ${arrow}</a><a class="btn btn-secondary" href="tel:${TEL}">Call ${PHONE}</a></div>
+<p class="small muted church-note">For portable churches, volunteer teams and sanctuaries anywhere in the US. Rigs from ${packages.compact.price}, gear and build included.</p></div>
+<figure class="church-hero"><picture><source media="(max-width:720px)" srcset="/assets/worship-live-service-m.webp"><img src="/assets/worship-live-service.webp" alt="Worship band leading a Sunday service with in-ear monitors, with a BandRigs rolling rack mixer and wireless in-ear transmitters beside the keyboard" width="1672" height="941" fetchpriority="high"></picture><figcaption class="label">Sunday service · rack beside the keys, every player on in-ears</figcaption></figure>
+</div></section>
+
+<section class="section tight" aria-labelledby="why-church-title"><div class="wrap two-col church-why">
+<div><h2 id="why-church-title">Built for teams that change every week.</h2><p class="muted">Most worship teams are volunteers, the lineup rotates, and in a portable church the whole stage goes up and comes down every Sunday. Wedges make that harder: someone rebuilds the monitor mixes, the stage gets loud, and the room mix suffers for it. A BandRigs rack keeps everything that matters set up between services.</p></div>
+<ul class="ticks">
+<li>Each musician hears their own mix and adjusts it from their phone over the rig’s Wi-Fi</li>
+<li>Mixes stay saved, so whoever serves this week gets their own mix back</li>
+<li>A quiet stage gives your sound volunteer a cleaner mix for the room</li>
+<li>Click, cues and tracks go to the band’s ears, not the congregation</li>
+<li>Labeled cables and a setup guide any volunteer can follow</li>
+</ul></div></section>
+
+<section class="section tight" aria-labelledby="sunday-title"><div class="wrap">
+<div class="section-head"><h2 id="sunday-title">Sunday morning, two ways.</h2><p class="muted">The same service, with a stage full of wedges or with every player on in-ears from one rack.</p></div>
+<div class="compare" role="table" aria-label="Sunday setup with wedges compared with a BandRigs in-ear rig">
+<div class="compare-row compare-top" role="row"><span role="columnheader"><span class="sr-only">Step</span></span><span class="label" role="columnheader">With wedges</span><span class="label compare-us" role="columnheader">With a BandRigs rack</span></div>
+${sundayRows.map(([s, a, b]) => `<div class="compare-row" role="row"><span class="label compare-step" role="rowheader">${s}</span><span class="muted" role="cell"><span class="compare-tag label" aria-hidden="true">Wedges</span>${a}</span><span role="cell"><span class="compare-tag label compare-us" aria-hidden="true">BandRigs</span>${b}</span></div>`).join('')}
+</div>
+<div class="worship-shots"><figure><img src="/assets/portable-church-soundcheck.webp" alt="Portable church worship band soundchecking in a school gym on a stage riser, with a BandRigs rolling rack and in-ear monitor transmitters" loading="lazy" width="1100" height="619"><figcaption class="label">Portable church · rolls in and out every Sunday</figcaption></figure><figure><img src="/assets/worship-soundcheck.webp" alt="Church worship team soundcheck in a sanctuary, musicians on in-ear monitors with a BandRigs rolling rack on stage" loading="lazy" width="1100" height="619"><figcaption class="label">Sanctuary soundcheck · mixes recalled, not rebuilt</figcaption></figure></div>
+</div></section>
+
+<section class="section tight" aria-labelledby="church-rigs-title"><div class="wrap">
+<div class="section-head split"><div><h2 id="church-rigs-title">Which rig fits your church?</h2></div><p class="muted"><strong class="hl">Every price includes the gear and the build. Shipping the rig to you is extra.</strong> Your final price depends on how many mixes you need, how many players go wireless and what gear you already own.</p></div>
+<div class="rig-table" role="list">${churchRigs.map(([k, f]) => { const p = packages[k]; return `<a class="rig-row" role="listitem" href="/systems/${k}/"><span class="rig-name">${p.name}${rigSub(p)}</span><span class="rig-for muted">${f}</span>${priceLine(p)}<span class="rig-go" aria-hidden="true"><svg class="tri" viewBox="0 0 10 12" width="9" height="11" aria-hidden="true"><path d="M0 0 10 6 0 12Z" fill="currentColor"/></svg></span></a>`; }).join('')}</div>
+</div></section>
+
+<section class="section tight" aria-labelledby="church-how-title"><div class="wrap two-col">
+<div><h2 id="church-how-title">How we work with churches</h2><p class="muted">Planning happens on calls with your worship leader and whoever runs sound. Nothing is ordered until you approve the design and a fixed quote.</p></div>
+<ol class="church-steps">
+<li><h3>A planning call</h3><p class="muted">Who is on stage, how many mixes you need, where you meet and what you already own.</p></li>
+<li><h3>A written design and quote</h3><p class="muted">Signal flow, equipment list and a fixed price your leadership can review.</p></li>
+<li><h3>Build, test and ship</h3><p class="muted">We rack, wire, label and test the system on our bench, then ship it ready to plug in.</p></li>
+<li><h3>Train your team</h3><p class="muted">A walkthrough with your volunteers and a setup guide that stays with the rack.</p></li>
+</ol></div></section>
+
+<section class="section" aria-labelledby="church-faq-title"><div class="wrap faq-grid">
+<div><h2 id="church-faq-title">Church in-ear monitor FAQ</h2></div>
+<div class="faq">${churchFaqs.map(([q, a]) => `<details><summary>${q}</summary><p class="muted">${a}</p></details>`).join('')}</div>
+</div></section>
+<section class="cta-band"><div class="wrap cta-row"><div><h2>Ready to plan your church’s rig?</h2><p class="muted">Tell us about your team and where you meet. We reply within one business day.</p></div><div class="actions"><a class="btn btn-primary" href="/plan/?system=band&amp;team=church">Plan a church rig ${arrow}</a><a class="btn btn-secondary" href="tel:${TEL}">Call ${PHONE}</a></div></div></section>`,
+});
 
 // Plan page (form markup is static; app.js sends it to Zoho CRM)
 const sizeOpts = ['Solo artist', 'Duo', '3–4 piece', '5–6 piece', '7 or more', 'Church or production team'];

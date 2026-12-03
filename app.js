@@ -138,6 +138,7 @@ if (form) {
   const params = new URLSearchParams(location.search);
   const sys = packages[params.get('system')] ? params.get('system') : (a.done ? recommend({ ...a, goal: a.goal === 'unsure' ? 'monitoring' : a.goal }) : '');
   if (sys) form.elements.system.value = sys;
+  if (params.get('team') === 'church') form.elements.size.value = 'Church or production team';
   if (a.done) {
     const map = { solo: 'Solo artist', duo: 'Duo', band: a.people <= 4 ? '3–4 piece' : '5–6 piece', big: '7 or more', production: 'Church or production team' };
     if (map[a.who]) form.elements.size.value = map[a.who];

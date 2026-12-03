@@ -316,3 +316,21 @@ p.rig-sub{margin:0 0 var(--s4)}
 .pay-panel .form-grid .field,.pay-panel .field{margin-bottom:var(--s4)}
 .pay-btn:disabled{opacity:.6;cursor:progress}
 #pay-done h2{margin-bottom:var(--s3)}#pay-done .specs{margin:var(--s5) 0}
+/* Churches page */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.church-head-grid{display:grid;grid-template-columns:5fr 7fr;gap:var(--s7);align-items:center}
+.church-head h1{max-width:12ch}.church-head .lead{max-width:36ch}.church-note{margin-top:var(--s5);max-width:44ch}
+.church-hero{margin:0}.church-hero img{width:100%;height:auto;border-radius:var(--r);border:1px solid var(--line)}.church-hero figcaption{margin-top:var(--s2)}
+.church-why .ticks{margin:0}
+.compare{border-top:1px solid var(--line-strong)}
+.compare-row{display:grid;grid-template-columns:3fr 4fr 5fr;gap:var(--s5);padding:var(--s4) 0;border-bottom:1px solid var(--line);align-items:baseline}
+.compare-top{padding:var(--s3) 0}.compare-top .label{color:var(--muted)}
+.compare-step{color:var(--text)}.compare-row>span:last-child{color:var(--text)}
+.label.compare-us{color:var(--primary)}
+.compare-tag{display:none}
+.church-steps{list-style:none;padding:0;margin:0;counter-reset:cs;border-top:1px solid var(--line)}
+.church-steps li{counter-increment:cs;display:grid;grid-template-columns:48px 1fr;column-gap:var(--s4);padding:var(--s4) 0;border-bottom:1px solid var(--line)}
+.church-steps li:before{content:counter(cs);grid-row:1/3;font:600 32px/1 var(--display);color:var(--primary)}
+.church-steps h3{font-size:var(--fs-h3);margin:0 0 var(--s1)}.church-steps p{margin:0}
+@media (max-width:900px){.church-head-grid{grid-template-columns:1fr;gap:var(--s6)}}
+@media (max-width:720px){.compare-top{display:none}.compare-row{grid-template-columns:1fr;gap:var(--s2)}.compare-tag{display:block;margin-bottom:2px}}
