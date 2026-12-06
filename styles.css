@@ -335,3 +335,18 @@ p.rig-sub{margin:0 0 var(--s4)}
 @media (max-width:900px){.church-head-grid{grid-template-columns:1fr;gap:var(--s6)}}
 @media (max-width:720px){.compare-top{display:none}.compare-row{grid-template-columns:1fr;gap:var(--s2)}.compare-tag{display:block;margin-bottom:2px}}
 .church-why h2{max-width:16ch}.church-exp{margin-bottom:var(--s4)}
+
+/* Free guide (/guide/) */
+.guide-grid{display:grid;grid-template-columns:5fr 7fr;gap:var(--s8);align-items:start}
+.guide-cover{position:sticky;top:104px}
+.guide-cover img{width:100%;border-radius:var(--r);border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 0 1px rgba(142,197,255,.08)}
+.guide-copy h1{margin-bottom:var(--s4)}
+.guide-benefits{list-style:none;counter-reset:gb;margin:var(--s6) 0;padding:0;display:grid;gap:var(--s4)}
+.guide-benefits li{counter-increment:gb;display:grid;grid-template-columns:40px 1fr;column-gap:var(--s3);border-top:1px solid var(--line);padding-top:var(--s4)}
+.guide-benefits li:before{content:counter(gb);grid-row:span 2;font:600 32px/1 var(--display);color:var(--primary)}
+.guide-benefits strong{font-weight:600}
+.guide-form .label{margin-bottom:var(--s4)}
+.guide-pages{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s5)}
+.guide-pages figure{margin:0}.guide-pages img{width:100%;border-radius:var(--r);border:1px solid var(--line)}
+@media (max-width:960px){.guide-grid{grid-template-columns:1fr;gap:var(--s6)}.guide-cover{position:static;max-width:360px}}
+@media (max-width:720px){.guide-cover{max-width:220px}.guide-pages{grid-template-columns:1fr 1fr}.guide-pages figure:last-child{display:none}}

@@ -194,6 +194,41 @@ if (form) {
   });
 }
 
+// ---------- Free guide form -> Zoho CRM (Leads web form "Free guide download", tag Free Guide) ----------
+// The CRM workflow "Send free guide to guide leads" emails the PDF link from sales@bandrigs.com.
+const GUIDE = { xnQsjsdp: 'bf017a38d6f28a950a146e28f66de08ebc7368059021eaeeae7eb0c9b636c0fa', xmIwtLD: 'b94439dbd0f01f349d32040fc308245e1d35da7edd2b45e07d271772808c7785ee7b935d34c734f69861a45a8243de03' };
+const gform = document.querySelector('#guide-form');
+if (gform) {
+  gform.addEventListener('submit', async e => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(gform));
+    const err = document.querySelector('#guide-error');
+    const bad = !d.first.trim() ? 'first' : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email.trim()) ? 'email' : '';
+    gform.querySelectorAll('[aria-invalid]').forEach(x => x.removeAttribute('aria-invalid'));
+    if (bad) { err.textContent = bad === 'first' ? 'Please add your first name.' : 'Please add a valid email address so we can send the guide.'; err.hidden = false; gform.elements[bad].setAttribute('aria-invalid', 'true'); gform.elements[bad].focus(); return; }
+    err.hidden = true;
+    const first = properName(d.first), last = d.last.trim() ? properName(d.last) : '-';
+    const desc = ['Free guide download: The Ideal BandRig', 'Source: ' + leadSource.ch + (leadSource.detail ? ' (' + leadSource.detail + ')' : '') + ', landed on ' + leadSource.land + ' ' + leadSource.at, 'Page: ' + location.href].join('\n');
+    const btn = gform.querySelector('button[type=submit]'); btn.disabled = true; btn.textContent = 'Sending…';
+    try {
+      const fd = new FormData();
+      [['xnQsjsdp', GUIDE.xnQsjsdp], ['zc_gad', ''], ['xmIwtLD', GUIDE.xmIwtLD], ['actionType', ZOHO.actionType], ['returnURL', 'null'], ['aG9uZXlwb3Q', ''],
+        ['Company', (first + ' ' + (last === '-' ? '' : last)).trim().slice(0, 200)], ['First Name', first.slice(0, 40)], ['Last Name', last.slice(0, 80)], ['Email', d.email.trim().slice(0, 100)], ['Phone', usPhone(d.phone || '').slice(0, 30)],
+        ['Lead Source', ZOHO.source[leadSource.ch] || leadSource.ch], ['Description', desc]].forEach(([k, v]) => fd.append(k, v));
+      const res = await fetch(ZOHO.url, { method: 'POST', body: fd, cache: 'no-cache' });
+      const out = (res.headers.get('Content-Type') || '').includes('application/json') ? await res.json() : null;
+      if (!res.ok || (out && out.actionsubmit === 'error_msg')) throw new Error('zoho');
+      try { sessionStorage.setItem('br_first', first.split(' ')[0]); } catch {}
+      location.href = '/guide/thanks/';
+    } catch {
+      err.innerHTML = 'Something went wrong sending the form. Email <a href="mailto:sales@bandrigs.com?subject=Free%20guide">sales@bandrigs.com</a> and we’ll send the guide right over.'; err.hidden = false;
+      btn.disabled = false; btn.innerHTML = 'Email me the guide ' + arrow;
+    }
+  });
+}
+const gThanks = document.querySelector('[data-guide-thanks]');
+if (gThanks) { let n = ''; try { n = sessionStorage.getItem('br_first') || ''; } catch {} if (n) gThanks.textContent = `Thanks, ${n}. Check your email.`; }
+
 // Thanks page: greet by first name when we have it
 const thanksH = document.querySelector('[data-thanks]');
 if (thanksH) { let n = ''; try { n = sessionStorage.getItem('br_first') || ''; } catch {} if (n) thanksH.textContent = `Thanks, ${n}. We’ve got it.`; }
