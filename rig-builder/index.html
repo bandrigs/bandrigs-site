@@ -118,8 +118,8 @@ function channels() { const out=[];
   return out.map((x,i)=>S.names[i]||x); }
 function spec() { const ch=channels(), N=ch.length;
   const wl=S.mixes.filter(m=>m.rf==='wireless'), st=wl.filter(m=>m.st==='stereo').length, mo=wl.filter(m=>m.st==='mono').length;
-  // Twin Packs (default): one transmitter + bodypack per wireless mix. Single PSM 300s: mono mixes share a transmitter (MixMode).
-  const tx = S.twin!==false ? st + mo : st + Math.ceil(mo/2);
+  // Two mono mixes share one transmitter (MixMode). Stereo mixes get their own transmitter.
+  const tx = st + Math.ceil(mo/2);
   const outs = S.mixes.reduce((a,m)=>a+(m.st==='stereo'?2:1),0) + (S.foh==='rig'?2:0) + (S.foh==='all'?N:S.foh==='some'?N-exOf(ch).length:0);
   const box = N<=8?'Midas DL8 stage box (8 in)':N<=16?'Midas DL16 stage box (16 in)':N<=32?'Behringer S32 stage box (32 in)':'Two stage boxes, custom';
   const split = S.foh==='all'||S.foh==='some';
@@ -162,7 +162,7 @@ const PR = {wing:[1799,'1722320000000121001'],dl8:[669,'1722320000000123001'],dl
  router:[50,'1722320000000243001'],play:[1199.99,'1722320000000127001'],drawer:[60,'1722320000000238010'],cat6:[30,'1722320000000247001'],cat6l:[50,'1722320000000247001'],
  grr6:[369.99,'1722320000000244001'],grr8:[489.99,'1722320000000117001'],grr10:[519.99,'1722320000000245001'],gt12:[699.99,'1722320000000119001'],shk8:[999.99,'1722320000000124010'],shk12:[1099.99,'1722320000000246001'],
  twin:[1539,'1722320000000234011'],pldmc:[354.40,'1722320000000255001'],hpext:[10.98,'1722320000000257001'],dmx:[20,'1722320000000258001'],parts:[125,'1722320000000126001'],labor:[125,'1722320000000127010']};
-G.twin=['Shure PSM 300 Twin Pack Pro (P3TRA215TWP)','Covers 2 wireless mixes: 2 transmitters (1 rack space), 2 bodypacks, 2 sets of SE215 earphones',0.5,5];
+G.twin=['Shure PSM 300 Twin Pack Pro (P3TRA215TWP)','One half-rack transmitter, 2 bodypacks, 2 sets of SE215 earphones: two mono mixes share it (MixMode)',0.5,5];
 G.parts=['Cables, Cat6 snake, rack hardware and labels','Internal wiring, patch cables and labels',0,0];
 G.labor=['Build and service labor (per hour)','Build, wiring, programming and testing',0,0];
 const money = n => '$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -170,7 +170,7 @@ function estLines(R){ const L = R.L.map(x=>({k:x.k,q:x.q,where:x.where})); L.pus
   return L.filter(x=>x.q>0).map(x=>({...x,name:G[x.k][0],desc:G[x.k][1],rate:PR[x.k][0],item_id:PR[x.k][1],amt:Math.round(PR[x.k][0]*x.q*100)/100})); }
 
 function rig() { const p = spec(), M = S.mixes, wl = M.filter(m=>m.rf==='wireless');
-  const st = wl.filter(m=>m.st==='stereo').length, mo = wl.filter(m=>m.st==='mono').length, tx = S.twin!==false ? st + mo : st + Math.ceil(mo/2), share = S.twin!==false ? 0 : Math.floor(mo/2);
+  const st = wl.filter(m=>m.st==='stereo').length, mo = wl.filter(m=>m.st==='mono').length, tx = st + Math.ceil(mo/2), share = Math.floor(mo/2);
   const wired = M.filter(m=>m.rf==='wired').length, N = p.N, tracks = (S.n.tracks||0) > 0 && S.redundant===true;
   const fohN = S.foh==='all' ? N : S.foh==='some' ? N-exOf(p.ch).length : 0;
   // Ken's rules (Dec 13 2026): WING Rack has 24 local inputs. One rack and 24 or fewer inputs: no stage box, two DN4816-O.
@@ -200,9 +200,8 @@ function rig() { const p = spec(), M = S.mixes, wl = M.filter(m=>m.rf==='wireles
   const R1 = two?'Rack 1':'Rack'; const L = []; const add = (k,q,where) => { if (q>0) L.push({k,q,where}); };
   add('wing',1,R1); if (box) add(box,1, drum ? 'On stage, at the drums' : two?'Rack 2':'Rack');
   add('dn4816',dn, two?'Rack 2':'Rack');
-  if (S.twin!==false) { add('twin',Math.floor(tx/2),R1); add('psm',tx%2,R1); } else add('psm',tx,R1);
-  // Twin Packs include 2 bodypacks + SE215s each: no extras. Single systems sharing a transmitter need an extra P3R + SE215.
-  add('p3r',share,'With players'); add('se215',share,'With players');
+  // Twin Pack Pro = 1 half-rack transmitter + 2 bodypacks + 2 SE215s: one per pair of mono mixes. Stereo mixes and an odd mono mix get a single PSM 300.
+  if (S.twin!==false) { add('twin',share,R1); add('psm',tx-share,R1); } else { add('psm',tx,R1); add('p3r',share,'With players'); add('se215',share,'With players'); }
   add('hpext',wired,'With players');
   if (comb) add(comb,1,R1);
   if (tracks) add('play',1,R1);
@@ -289,7 +288,7 @@ function specHTML(p,full){ const lay={one:'One rack',split:'A rack on each side'
  const foh={all:`A/B split of all ${p.N} channels to the house`,some:`Split of ${p.N-exOf(p.ch).length} of ${p.N} channels to the house${exOf(p.ch).length?' (not '+exOf(p.ch).map(i=>esc(p.ch[i])).join(', ')+')':''}`,rig:'We mix FOH from the rig (L/R to the PA)',none:'No front of house'}[S.foh];
  const RR=rig(), warn=[...RR.notes]; if (p.tx>4) warn.push(`${p.tx} transmitters: past four, an RF Venue antenna combiner is strongly recommended.`);
  return `<div class="kp"><div><b>${p.N}</b><small>Input channels</small></div><div><b>${S.mixes.length}</b><small>In-ear mixes (${p.st+S.mixes.filter(m=>m.rf==='wired'&&m.st==='stereo').length} stereo, ${S.mixes.filter(m=>m.st==='mono').length} mono)</small></div><div><b>${p.tx}</b><small>PSM 300 transmitters</small></div><div><b>${S.mixes.filter(m=>m.rf==='wireless').length}</b><small>Wireless bodypacks (one per wireless mix)</small></div></div>
- <h3>Gear this points to</h3><ul class="gear"><li>Behringer WING Rack mixer</li><li>${RR.box?'Behringer S16 stage box (16 more inputs)':'24 inputs on the WING Rack, no stage box'}</li><li>${RR.dn}× Midas DN4816-O (16 outputs each)</li><li>${p.tx}× Shure PSM 300 ${p.mo&&S.twin===false?`(${p.mo} mono mix${p.mo>1?'es':''} share transmitters in MixMode)`:''}</li>${p.wired?`<li>${p.wired} wired in-ear mix${p.wired>1?"es":""} (25 ft headphone extension)</li>`:''}${p.split?'<li>A/B input split for the house</li>':''}${p.tx>4?'<li>RF Venue antenna combiner</li>':''}</ul>
+ <h3>Gear this points to</h3><ul class="gear"><li>Behringer WING Rack mixer</li><li>${RR.box?'Behringer S16 stage box (16 more inputs)':'24 inputs on the WING Rack, no stage box'}</li><li>${RR.dn}× Midas DN4816-O (16 outputs each)</li><li>${p.tx}× Shure PSM 300 ${p.mo?`(${p.mo} mono mix${p.mo>1?'es':''} share transmitters in MixMode)`:''}</li>${p.wired?`<li>${p.wired} wired in-ear mix${p.wired>1?"es":""} (25 ft headphone extension)</li>`:''}${p.split?'<li>A/B input split for the house</li>':''}${p.tx>4?'<li>RF Venue antenna combiner</li>':''}</ul>
  <h3>Front of house</h3><p style="margin:0;font-size:14px">${foh}</p><h3>On stage</h3><p style="margin:0;font-size:14px">${lay}${S.travel?' · '+esc(S.travel):''}</p>
  ${warn.length?`<h3>Heads up</h3>${warn.map(w=>`<p class="warn" style="margin:2px 0">${w}</p>`).join('')}`:''}
  <h3>Mixes</h3><ol class="ch">${S.mixes.map((m,i)=>`<li><i>${i+1}</i>${esc(m.w)} · ${m.st}, ${m.rf}</li>`).join('')}</ol>
