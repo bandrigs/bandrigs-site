@@ -100,9 +100,10 @@ const SRC = [
 ];
 const xsrc = x => ['x'+x.id, esc(x.name)||'New channel', '', i=>[(x.name||'Channel')+((S.n['x'+x.id]||0)>1?' '+(i+1):'')]];
 // players: one tile per player, 1 or 2 channels each (bass always 1)
-const PT = {bass:['Bass','DI or amp mic, one channel',1,'Bass',1], egtr:['Electric guitar','amp mic or modeler, 1 or 2 channels',2,'Gtr',1], agtr:['Acoustic guitar','DI, 1 or 2 channels',2,'Acoustic',1], keys:['Keyboard player','1 or 2 channels',2,'Keys',2]};
+const PT = {bass:['Bass','DI or amp mic',1,'Bass',1], egtr:['Electric guitar','amp mic or modeler',2,'Gtr',1], agtr:['Acoustic guitar','DI',2,'Acoustic',1], keys:['Keyboard player','',2,'Keys',2]};
+const PNOTE = {1:'One tile per player. Bass is one channel; guitars can use 1 or 2.', 2:'One tile per keys player, 1 or 2 channels each.'};
 const psrc = pl => { const T=PT[pl.t], same=(S.players||[]).filter(q=>q.t===pl.t), ord=same.indexOf(pl)+1, multi=same.length>1, c=S.n['p'+pl.id]||0, base=T[3]+(multi?' '+ord:'');
-  return ['p'+pl.id, T[0]+(multi?' '+ord:''), T[1], i=>[c>1?(multi?base+'abcdefgh'[i]:base+' '+(i+1)):base]]; };
+  return ['p'+pl.id, T[0]+(multi?' '+ord:''), ord===1?T[1]:'', i=>[c>1?(multi?base+'abcdefgh'[i]:base+' '+(i+1)):base]]; };
 const PO = Object.keys(PT);
 const groupSrc = gi => [...(S.players||[]).filter(pl=>PT[pl.t][4]===gi).sort((x,y)=>PO.indexOf(x.t)-PO.indexOf(y.t)||x.id-y.id).map(psrc), ...SRC[gi][1], ...(S.extra||[]).filter(x=>x.g===gi).map(xsrc)];
 const allSrc = () => SRC.flatMap((g,gi)=>groupSrc(gi));
@@ -139,12 +140,15 @@ const G = { // catalog name, what it does, rack U, lb (from master catalog)
  comb4:['RF Venue COMB4CPB','Combines 4 transmitters into one directional antenna',1,15,'comb'],
  comb6:['RF Venue COMB6CPB','Combines 6 transmitters into one directional antenna',1,13,'comb'],
  comb8:['RF Venue COMB8CPB','Combines 8 transmitters into one directional antenna',1,16,'comb'],
+ pldmc:['Furman PL-PLUS DMC 15A','Power conditioner with pull-out lights, voltmeter and ammeter',1,12.3,'plplusc'],
+ hpext:['Hosa MHE-325 headphone extension 25 ft','1/4 in TRS male to 1/8 in female: runs a wired in-ear mix to the player',0,0.5],
+ dmx:['Czgor DMX cable 25 ft','StageConnect link between the racks',0,1],
  pl8c:['Furman PL-8C','Clean, protected power with pull-out rack lights',1,12,'furman'],
  plplus:['Furman PL-PLUS C','Power conditioner with lights and voltmeter',1,12,'plplusc'],
  router:['GL.iNet GL-SFT1200 Opal router','Wi-Fi so each player adjusts their own mix from a phone (rear rails)',0,2],
  play:['iConnectivity PlayAUDIO1U','Runs tracks from two computers with instant backup switching',1,4,'playaudio'],
  drawer:['Tecmojo 2U lockable drawer','Bodypacks, earphones and spares',2,10,'drawer'],
- cat6:['Digital Audio Labs Cat6 shielded 25 ft','Network link between the stage box and the mixer',0,1],
+ cat6:['Digital Audio Labs Cat6 shielded 25 ft','AES50 link from the S16 to the mixer',0,1],
  cat6l:['Cat6 shielded cable 50 ft','Longer link to the stage box at the drums',0,2],
  grr6:['Gator GRR-6L rolling rack','6-space molded rolling rack',0,18],grr8:['Gator GRR-8L rolling rack','8-space molded rolling rack',0,20],
  grr10:['Gator GRR-10L rolling rack','10-space molded rolling rack',0,23],gt12:['Gator G-TOUR 12U CAST rack','12-space ATA road case on casters',0,68.36],
@@ -156,7 +160,7 @@ const PR = {wing:[1799,'1722320000000121001'],dl8:[669,'1722320000000123001'],dl
  comb4:[1799,'1722320000000129001'],comb6:[2549,'1722320000000240001'],comb8:[2889,'1722320000000241001'],pl8c:[327.95,'1722320000000120001'],plplus:[386.95,'1722320000000242001'],
  router:[50,'1722320000000243001'],play:[1199.99,'1722320000000127001'],drawer:[60,'1722320000000238010'],cat6:[30,'1722320000000247001'],cat6l:[50,'1722320000000247001'],
  grr6:[369.99,'1722320000000244001'],grr8:[489.99,'1722320000000117001'],grr10:[519.99,'1722320000000245001'],gt12:[699.99,'1722320000000119001'],shk8:[999.99,'1722320000000124010'],shk12:[1099.99,'1722320000000246001'],
- twin:[1539,'1722320000000234011'],parts:[125,'1722320000000126001'],labor:[125,'1722320000000127010']};
+ twin:[1539,'1722320000000234011'],pldmc:[354.40,'1722320000000255001'],hpext:[10.98,'1722320000000257001'],dmx:[20,'1722320000000258001'],parts:[125,'1722320000000126001'],labor:[125,'1722320000000127010']};
 G.twin=['Shure PSM 300 Twin Pack Pro (P3TRA215TWP)','Two wireless in-ear systems: 2 transmitters, 2 bodypacks, 2 sets of SE215 earphones',0.5,5];
 G.parts=['Cables, Cat6 snake, rack hardware and labels','Internal wiring, patch cables and labels',0,0];
 G.labor=['Build and service labor (per hour)','Build, wiring, programming and testing',0,0];
@@ -168,36 +172,42 @@ function rig() { const p = spec(), M = S.mixes, wl = M.filter(m=>m.rf==='wireles
   const st = wl.filter(m=>m.st==='stereo').length, mo = wl.filter(m=>m.st==='mono').length, tx = st + Math.ceil(mo/2), share = Math.floor(mo/2);
   const wired = M.filter(m=>m.rf==='wired').length, N = p.N, tracks = (S.n.tracks||0) > 0 && S.redundant===true;
   const fohN = S.foh==='all' ? N : S.foh==='some' ? N-exOf(p.ch).length : 0;
-  const box = N<=8 ? 'dl8' : N<=16 ? 'dl16' : N<=32 ? 's32' : 's32';
-  const boxOuts = {dl8:8, dl16:8, s16:8, s32:16}[box];
+  // Ken's rules (Dec 13 2026): WING Rack has 24 local inputs. One rack and 24 or fewer inputs: no stage box, two DN4816-O.
+  // Two racks (or stage box at the drums): one Behringer S16 + one DN4816-O. Never an S32.
+  const two = S.rack==='split', drum = S.rack==='drum';
+  const box = (two || drum || N>24) ? 's16' : '';
+  const boxOuts = box ? 8 : 0;
   const outsNeeded = M.reduce((a,m)=>a+(m.st==='stereo'?2:1),0) + (S.foh==='rig'?2:0) + fohN;
-  const dn = Math.max(0, Math.ceil((outsNeeded - 8 - boxOuts)/16));
+  const dn = (two || drum) ? 1 : 2;
   const comb = tx>8 ? 'comb8' : tx>6 ? 'comb8' : tx>4 ? 'comb6' : '';
-  const notes = []; if (tx>8) notes.push(`${tx} transmitters is past one combiner: The Signature, custom RF plan.`); if (N>32) notes.push('Over 32 inputs: a second stage box, custom build.'); if (tx===4) notes.push('Four transmitters: the RF Venue COMB4CPB is a strong add-on for crowded venues.');
+  const notes = []; if (tx>8) notes.push(`${tx} transmitters is past one combiner: The Signature, custom RF plan.`); if (N>40) notes.push('Over 40 inputs: custom build.'); if (outsNeeded>8+boxOuts+16*dn) notes.push(`${outsNeeded} outputs needed: more than this rig has, custom build.`); if (tx===4) notes.push('Four transmitters: the RF Venue COMB4CPB is a strong add-on for crowded venues.');
   // units: [key, label, U, imgKey]
   const psmU = []; for (let i=0;i<Math.ceil(tx/2);i++) psmU.push(['psm', `Shure PSM 300 P3T × ${Math.min(2,tx-i*2)}`, 1, 'psmpair', Math.min(2,tx-i*2)]);
   const U = k => [k, G[k][0], G[k][2], G[k][4]];
   let racks;
-  const mixUnits = [U('pl8c'), ...psmU, ...(comb?[U(comb)]:[]), U('wing'), ...(tracks?[U('play')]:[])];
+  const mixUnits = [U('pldmc'), ...psmU, ...(comb?[U(comb)]:[]), U('wing'), ...(tracks?[U('play')]:[])];
   const outU = Array.from({length:dn}, (_,i)=>{const u=U('dn4816'); u[1]=`Midas DN4816-O · ${fohN&&i===dn-1?'FOH split':'in-ear outputs'}`; return u;});
-  const boxU = box==='dl8' ? [] : [U(box)];
-  if (S.rack==='split') racks = [{name:'Rack 1 · Mix', units:mixUnits, rear:['GL.iNet router']}, {name:'Rack 2 · Stage + split', units:[U('drawer'), U('plplus'), ...boxU, ...outU]}];
-  else if (S.rack==='drum') racks = [{name:'Rack · side stage', units:[...mixUnits, ...outU], rear:['GL.iNet router']}];
-  else racks = [{name:'Your rack', units:[...mixUnits, ...boxU, ...outU], rear:['GL.iNet router']}];
+  const boxU = box ? [U(box)] : [];
+  if (two) racks = [{name:'Rack 1 · Mix', units:[...mixUnits, U('drawer')], rear:['GL.iNet router']}, {name:'Rack 2 · Stage + split', units:[U('drawer'), U('pldmc'), ...boxU, ...outU]}];
+  else if (drum) racks = [{name:'Rack · side stage', units:[...mixUnits, ...outU, U('drawer')], rear:['GL.iNet router']}];
+  else racks = [{name:'Your rack', units:[...mixUnits, ...boxU, ...outU, U('drawer')], rear:['GL.iNet router']}];
   for (const r of racks) { const u = r.units.reduce((a,x)=>a+x[2],0), fly = S.travel==='Flies with us';
     r.used = u; r.case = fly ? (u<=8?'shk8':'shk12') : u<=6?'grr6':u<=8?'grr8':u<=10?'grr10':'gt12'; r.size = {grr6:6,grr8:8,grr10:10,gt12:12,shk8:8,shk12:12}[r.case];
     if (u>12) notes.push(`${r.name} needs ${u} spaces: split it into two racks.`);
     r.lb = Math.round(G[r.case][3] + r.units.reduce((a,x)=>a+(x[0]==='psm'?G.psm[3]*x[4]:G[x[0]][3]),0) + (r.rear?2:0)); }
   // product list
-  const R1 = S.rack==='split'?'Rack 1':'Rack'; const L = []; const add = (k,q,where) => { if (q>0) L.push({k,q,where}); };
-  add('wing',1,R1); add(box,1, box==='dl8'||S.rack==='drum' ? 'On stage' : S.rack==='split'?'Rack 2':'Rack');
-  add('dn4816',dn, S.rack==='split'?'Rack 2':'Rack');
-  if (S.twin!==false) { add('twin',Math.floor(tx/2),R1); add('psm',tx%2,R1); } else add('psm',tx,R1); add('p3r',share,'With players'); add('se215',share,'With players'); add('p2',wired,'With players'); add('xlr',wired,'Cables');
+  const R1 = two?'Rack 1':'Rack'; const L = []; const add = (k,q,where) => { if (q>0) L.push({k,q,where}); };
+  add('wing',1,R1); if (box) add(box,1, drum ? 'On stage, at the drums' : two?'Rack 2':'Rack');
+  add('dn4816',dn, two?'Rack 2':'Rack');
+  if (S.twin!==false) { add('twin',Math.floor(tx/2),R1); add('psm',tx%2,R1); } else { add('psm',tx,R1); add('p3r',share,'With players'); add('se215',share,'With players'); }
+  add('hpext',wired,'With players');
   if (comb) add(comb,1,R1);
   if (tracks) add('play',1,R1);
-  add('pl8c',1,R1); if (S.rack==='split') { add('plplus',1,'Rack 2'); add('drawer',1,'Rack 2'); }
+  add('pldmc',two?2:1,two?'Rack 1 + Rack 2':'Rack');
+  add('drawer',racks.length,two?'Rack 1 + Rack 2':'Rack');
   add('router',1,R1+', rear rails');
-  add(S.rack==='drum'?'cat6l':'cat6', S.rack==='split'?2:1, 'Cables');
+  if (two) { add('cat6',1,'Cables, rack to rack'); add('dmx',1,'Cables, rack to rack'); }
+  if (drum) add('cat6l',1,'Cables, to the drums');
   for (const r of racks) add(r.case,1,r.name);
   return {racks, L, notes, tx, share, dn, fohN, outsNeeded, box}; }
 function panel(u) { const [k,label,n,img,cnt] = u, h = n*28;
@@ -224,7 +234,7 @@ function chip(on,attr,label,sub=''){ return `<button class="chip" aria-pressed="
 function render(){ prog(); const p=spec(); let h='';
  if (S.step===0) {
   h=`<h2>What plugs in on stage?</h2><p>Each count is one channel. We build your channel list as you go, and you can rename any channel at the bottom.</p>`+
-  SRC.map(([g],gi)=>`<div class="card"><h3>${g}</h3><div class="grid">${groupSrc(gi).map(s=>`<div class="src"><div>${s[0][0]==='x'?`<input class="xname" data-xname="${s[0].slice(1)}" value="${esc((S.extra.find(x=>'x'+x.id===s[0])||{}).name)}" placeholder="Name it" aria-label="Channel name">`:s[1]}${s[2]?`<small>${s[2]}</small>`:''}</div><div class="stp"><button data-dec="${s[0]}" aria-label="Fewer ${s[1]}">−</button><output>${S.n[s[0]]||0}</output><button data-inc="${s[0]}" aria-label="More ${s[1]}">+</button></div></div>`).join('')}${Object.keys(PT).filter(t=>PT[t][4]===gi).map(t=>`<button class="src addx" data-addp="${t}">+ Add ${t==='keys'?'a keys player':PT[t][0].toLowerCase()}</button>`).join('')||`<button class="src addx" data-addx="${gi}">+ Add a channel</button>`}</div></div>`).join('')+
+  SRC.map(([g],gi)=>`<div class="card"><h3>${g}</h3>${PNOTE[gi]?`<p class="hint" style="margin:-4px 0 10px">${PNOTE[gi]}</p>`:''}<div class="grid">${groupSrc(gi).map(s=>`<div class="src"><div>${s[0][0]==='x'?`<input class="xname" data-xname="${s[0].slice(1)}" value="${esc((S.extra.find(x=>'x'+x.id===s[0])||{}).name)}" placeholder="Name it" aria-label="Channel name">`:s[1]}${s[2]?`<small>${s[2]}</small>`:''}</div><div class="stp"><button data-dec="${s[0]}" aria-label="Fewer ${s[1]}">−</button><output>${S.n[s[0]]||0}</output><button data-inc="${s[0]}" aria-label="More ${s[1]}">+</button></div></div>`).join('')}${Object.keys(PT).filter(t=>PT[t][4]===gi).map(t=>`<button class="src addx" data-addp="${t}">+ Add ${t==='keys'?'a keys player':PT[t][0].toLowerCase()}</button>`).join('')||`<button class="src addx" data-addx="${gi}">+ Add a channel</button>`}</div></div>`).join('')+
   ((S.n.tracks||0)>0?`<div class="card"><h3>Do you need a backup playback computer?</h3><p class="hint" style="margin:0 0 10px">Some acts run tracks from two computers so the show keeps going if one fails. Most bands run one.</p><div class="chips">${chip(S.redundant!==true,'data-red="0"','No, one computer')}${chip(S.redundant===true,'data-red="1"','Yes, add backup','Two computers with instant switching')}</div></div>`:'')+
   `<div class="card"><h3>Your channel list (${p.N})</h3><table><tr><th style="width:48px">Ch</th><th>Name</th></tr>${p.ch.map((c,i)=>`<tr><td>${i+1}</td><td><input data-name="${i}" value="${esc(c)}" aria-label="Channel ${i+1} name"></td></tr>`).join('')}</table></div>`;
  } else if (S.step===1) {
@@ -265,9 +275,9 @@ function render(){ prog(); const p=spec(); let h='';
  $('#step').innerHTML=`<div class="step">${h}</div>`; $('#spec').innerHTML=specHTML(p,false); }
 function specHTML(p,full){ const lay={one:'One rack',split:'A rack on each side',drum:'Rack + stage box at the drums',unsure:'Layout to decide on the call'}[S.rack];
  const foh={all:`A/B split of all ${p.N} channels to the house`,some:`Split of ${p.N-exOf(p.ch).length} of ${p.N} channels to the house${exOf(p.ch).length?' (not '+exOf(p.ch).map(i=>esc(p.ch[i])).join(', ')+')':''}`,rig:'We mix FOH from the rig (L/R to the PA)',none:'No front of house'}[S.foh];
- const warn=[]; if (p.outs>8+(p.N<=16?8:16)) warn.push(`${p.outs} outputs needed: adds a Midas DN4816-O.`); if (p.tx>4) warn.push(`${p.tx} transmitters: past four, an RF Venue antenna combiner is strongly recommended.`); if (p.N>32) warn.push('Over 32 channels: custom build (The Signature).');
+ const RR=rig(), warn=[...RR.notes]; if (p.tx>4) warn.push(`${p.tx} transmitters: past four, an RF Venue antenna combiner is strongly recommended.`);
  return `<div class="kp"><div><b>${p.N}</b><small>Input channels</small></div><div><b>${S.mixes.length}</b><small>In-ear mixes (${p.st+S.mixes.filter(m=>m.rf==='wired'&&m.st==='stereo').length} stereo, ${S.mixes.filter(m=>m.st==='mono').length} mono)</small></div><div><b>${p.tx}</b><small>PSM 300 transmitters</small></div><div><b>${p.outs}</b><small>Mixer outputs used (${S.mixes.reduce((a,m)=>a+(m.st==='stereo'?2:1),0)} in-ear${p.outs-S.mixes.reduce((a,m)=>a+(m.st==='stereo'?2:1),0)?' + '+(p.outs-S.mixes.reduce((a,m)=>a+(m.st==='stereo'?2:1),0))+' house':''})</small></div></div>
- <h3>Gear this points to</h3><ul class="gear"><li>Behringer WING Rack mixer</li><li>${p.box}</li><li>${p.tx}× Shure PSM 300 ${p.mo?`(${p.mo} mono mix${p.mo>1?'es':''} share transmitters in MixMode)`:''}</li>${p.wired?`<li>${p.wired} wired in-ear pack${p.wired>1?'s':''} (Behringer P2)</li>`:''}${p.split?'<li>A/B input split for the house</li>':''}${p.tx>4?'<li>RF Venue antenna combiner</li>':''}</ul>
+ <h3>Gear this points to</h3><ul class="gear"><li>Behringer WING Rack mixer</li><li>${RR.box?'Behringer S16 stage box (16 more inputs)':'24 inputs on the WING Rack, no stage box'}</li><li>${RR.dn}× Midas DN4816-O (16 outputs each)</li><li>${p.tx}× Shure PSM 300 ${p.mo?`(${p.mo} mono mix${p.mo>1?'es':''} share transmitters in MixMode)`:''}</li>${p.wired?`<li>${p.wired} wired in-ear mix${p.wired>1?"es":""} (25 ft headphone extension)</li>`:''}${p.split?'<li>A/B input split for the house</li>':''}${p.tx>4?'<li>RF Venue antenna combiner</li>':''}</ul>
  <h3>Front of house</h3><p style="margin:0;font-size:14px">${foh}</p><h3>On stage</h3><p style="margin:0;font-size:14px">${lay}${S.travel?' · '+esc(S.travel):''}</p>
  ${warn.length?`<h3>Heads up</h3>${warn.map(w=>`<p class="warn" style="margin:2px 0">${w}</p>`).join('')}`:''}
  <h3>Mixes</h3><ol class="ch">${S.mixes.map((m,i)=>`<li><i>${i+1}</i>${esc(m.w)} · ${m.st}, ${m.rf}</li>`).join('')}</ol>
