@@ -42,6 +42,7 @@ td input{width:100%;background:var(--bg);border:1px solid var(--line);border-rad
 .seg button.on{background:var(--blue);color:#0d0e10;font-weight:600}
 .nav{display:flex;justify-content:space-between;margin-top:18px;gap:10px}
 .nav button{min-height:48px;padding:0 22px;border-radius:8px;border:1px solid var(--line);background:var(--s2);cursor:pointer;font-weight:600}
+.nav .reset{background:none;border-color:transparent;color:var(--mut);font-weight:400;text-decoration:underline;padding:0 10px}
 .nav .go{background:var(--blue);color:#0d0e10;border-color:var(--blue)}
 .add{min-height:44px;margin-top:10px;padding:0 14px;border-radius:8px;border:1px dashed #4a5058;background:none;color:var(--blue);cursor:pointer}
 button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
@@ -93,17 +94,23 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 // sources: key, label, hint, channel names per unit (function of index)
 const SRC = [
  ['Drums',[['kick','Kick','Kick in, + kick out if 2',i=>[i===0?'Kick in':i===1?'Kick out':'Kick '+(i+1)]],['snare','Snare','Top, + bottom if 2',i=>[i===0?'Snare top':i===1?'Snare bottom':'Snare '+(i+1)]],['toms','Toms','',i=>['Tom '+(i+1)]],['hat','Hi-hat','',i=>['Hi-hat'+(i?' '+(i+1):'')]],['oh','Overheads','',i=>['OH '+(i+1)]],['edrum','Electronic kit','',i=>['E-kit '+(i+1)]]]],
- ['Bass and guitars',[['bass','Bass','DI or amp mic (one channel)',i=>['Bass'+(i?' '+(i+1):'')]],['egtr','Electric guitar','amp mic or modeler',i=>['Gtr '+(i+1)]],['agtr','Acoustic guitar','DI',i=>['Acoustic '+(i+1)]]]],
- ['Keys and playback',[['keys','Keyboard','',i=>['Keys '+(i+1)]],['tracks','Backing tracks','',i=>['Tracks '+(i+1)]],['click','Click / cues','to in-ears only',i=>['Click'+(i?' '+(i+1):'')]]]],
+ ['Bass and guitars',[]],
+ ['Keys and playback',[['tracks','Backing tracks','',i=>['Tracks '+(i+1)]],['click','Click / cues','to in-ears only',i=>['Click'+(i?' '+(i+1):'')]]]],
  ['Vocals and other',[['lvox','Lead vocal','',i=>['Lead vox'+(i?' '+(i+1):'')]],['bvox','Backing vocal','',i=>['BV '+(i+1)]],['horn','Horn','sax, trumpet, trombone',i=>['Horn '+(i+1)]],['other','Other input','fiddle, percussion, talkback',i=>['Input '+(i+1)]]]]
 ];
 const xsrc = x => ['x'+x.id, esc(x.name)||'New channel', '', i=>[(x.name||'Channel')+((S.n['x'+x.id]||0)>1?' '+(i+1):'')]];
-const groupSrc = gi => [...SRC[gi][1], ...(S.extra||[]).filter(x=>x.g===gi).map(xsrc)];
+// players: one tile per player, 1 or 2 channels each (bass always 1)
+const PT = {bass:['Bass','DI or amp mic, one channel',1,'Bass',1], egtr:['Electric guitar','amp mic or modeler, 1 or 2 channels',2,'Gtr',1], agtr:['Acoustic guitar','DI, 1 or 2 channels',2,'Acoustic',1], keys:['Keyboard player','1 or 2 channels',2,'Keys',2]};
+const psrc = pl => { const T=PT[pl.t], same=(S.players||[]).filter(q=>q.t===pl.t), ord=same.indexOf(pl)+1, multi=same.length>1, c=S.n['p'+pl.id]||0, base=T[3]+(multi?' '+ord:'');
+  return ['p'+pl.id, T[0]+(multi?' '+ord:''), T[1], i=>[c>1?(multi?base+'abcdefgh'[i]:base+' '+(i+1)):base]]; };
+const PO = Object.keys(PT);
+const groupSrc = gi => [...(S.players||[]).filter(pl=>PT[pl.t][4]===gi).sort((x,y)=>PO.indexOf(x.t)-PO.indexOf(y.t)||x.id-y.id).map(psrc), ...SRC[gi][1], ...(S.extra||[]).filter(x=>x.g===gi).map(xsrc)];
 const allSrc = () => SRC.flatMap((g,gi)=>groupSrc(gi));
-let S = {step:0, n:{kick:1,snare:1,toms:2,hat:1,oh:2,bass:1,egtr:2,keys:2,tracks:2,click:1,lvox:1,bvox:2}, names:{},
+let S = {step:0, n:{kick:1,snare:1,toms:2,hat:1,oh:2,p1:1,p2:1,p3:1,p4:2,tracks:2,click:1,lvox:1,bvox:2}, players:[{id:1,t:'bass'},{id:2,t:'egtr'},{id:3,t:'egtr'},{id:4,t:'keys'}], xid:4, names:{},
   mixes:[{w:'Lead vocal',st:'stereo',rf:'wireless'},{w:'Guitar 1',st:'mono',rf:'wireless'},{w:'Guitar 2',st:'mono',rf:'wireless'},{w:'Bass',st:'mono',rf:'wireless'},{w:'Drums',st:'stereo',rf:'wired'}],
   foh:'all', fohSome:'', rack:'one', mixAt:'rack', act:'band', hours:8, deal:{client:'',contact:'',email:'',date:'',notes:''}};
 const exOf = ch => (S.fohEx ?? ch.map((c,i)=>/click|talkback/i.test(c)?i:-1)).filter(i=>i>=0&&i<ch.length);
+const S0 = JSON.stringify(S);
 function channels() { const out=[];
   for (const s of allSrc()) { const n=S.n[s[0]]||0;
     for (let i=0;i<n;i++) { const names = s[3](i); names.forEach(x=>out.push(x)); } }
@@ -217,7 +224,7 @@ function chip(on,attr,label,sub=''){ return `<button class="chip" aria-pressed="
 function render(){ prog(); const p=spec(); let h='';
  if (S.step===0) {
   h=`<h2>What plugs in on stage?</h2><p>Each count is one channel. We build your channel list as you go, and you can rename any channel at the bottom.</p>`+
-  SRC.map(([g],gi)=>`<div class="card"><h3>${g}</h3><div class="grid">${groupSrc(gi).map(s=>`<div class="src"><div>${s[0][0]==='x'?`<input class="xname" data-xname="${s[0].slice(1)}" value="${esc((S.extra.find(x=>'x'+x.id===s[0])||{}).name)}" placeholder="Name it" aria-label="Channel name">`:s[1]}${s[2]?`<small>${s[2]}</small>`:''}</div><div class="stp"><button data-dec="${s[0]}" aria-label="Fewer ${s[1]}">−</button><output>${S.n[s[0]]||0}</output><button data-inc="${s[0]}" aria-label="More ${s[1]}">+</button></div></div>`).join('')}<button class="src addx" data-addx="${gi}">+ Add a channel</button></div></div>`).join('')+
+  SRC.map(([g],gi)=>`<div class="card"><h3>${g}</h3><div class="grid">${groupSrc(gi).map(s=>`<div class="src"><div>${s[0][0]==='x'?`<input class="xname" data-xname="${s[0].slice(1)}" value="${esc((S.extra.find(x=>'x'+x.id===s[0])||{}).name)}" placeholder="Name it" aria-label="Channel name">`:s[1]}${s[2]?`<small>${s[2]}</small>`:''}</div><div class="stp"><button data-dec="${s[0]}" aria-label="Fewer ${s[1]}">−</button><output>${S.n[s[0]]||0}</output><button data-inc="${s[0]}" aria-label="More ${s[1]}">+</button></div></div>`).join('')}${Object.keys(PT).filter(t=>PT[t][4]===gi).map(t=>`<button class="src addx" data-addp="${t}">+ Add ${t==='keys'?'a keys player':PT[t][0].toLowerCase()}</button>`).join('')||`<button class="src addx" data-addx="${gi}">+ Add a channel</button>`}</div></div>`).join('')+
   ((S.n.tracks||0)>0?`<div class="card"><h3>Do you need a backup playback computer?</h3><p class="hint" style="margin:0 0 10px">Some acts run tracks from two computers so the show keeps going if one fails. Most bands run one.</p><div class="chips">${chip(S.redundant!==true,'data-red="0"','No, one computer')}${chip(S.redundant===true,'data-red="1"','Yes, add backup','Two computers with instant switching')}</div></div>`:'')+
   `<div class="card"><h3>Your channel list (${p.N})</h3><table><tr><th style="width:48px">Ch</th><th>Name</th></tr>${p.ch.map((c,i)=>`<tr><td>${i+1}</td><td><input data-name="${i}" value="${esc(c)}" aria-label="Channel ${i+1} name"></td></tr>`).join('')}</table></div>`;
  } else if (S.step===1) {
@@ -254,7 +261,7 @@ function render(){ prog(); const p=spec(); let h='';
   <div class="acts"><button class="go" data-pdf>Download rig PDF</button><button data-save>Save rig</button>${saved.length?`<select data-open aria-label="Open a saved rig"><option value="">Open a saved rig…</option>${saved.map(r=>`<option value="${esc(r.id)}">${esc(r.deal&&r.deal.client||'Untitled')} · ${new Date(r._saved).toLocaleDateString()}</option>`).join('')}</select>`:''}<span id="say" role="status"></span></div>
   ${rigHTML()}`; }
  }
- h+=`<div class="nav"><button data-back ${S.step===0?'style="visibility:hidden"':''}>Back</button>${S.step<4?`<button class="go" data-next>Next: ${STEPS[S.step+1]}</button>`:`<button class="go" data-go="0">Start over</button>`}</div>`;
+ h+=`<div class="nav"><button data-back ${S.step===0?'style="visibility:hidden"':''}>Back</button><button class="reset" data-reset>Start over</button>${S.step<4?`<button class="go" data-next>Next: ${STEPS[S.step+1]}</button>`:'<span></span>'}</div>`;
  $('#step').innerHTML=`<div class="step">${h}</div>`; $('#spec').innerHTML=specHTML(p,false); }
 function specHTML(p,full){ const lay={one:'One rack',split:'A rack on each side',drum:'Rack + stage box at the drums',unsure:'Layout to decide on the call'}[S.rack];
  const foh={all:`A/B split of all ${p.N} channels to the house`,some:`Split of ${p.N-exOf(p.ch).length} of ${p.N} channels to the house${exOf(p.ch).length?' (not '+exOf(p.ch).map(i=>esc(p.ch[i])).join(', ')+')':''}`,rig:'We mix FOH from the rig (L/R to the PA)',none:'No front of house'}[S.foh];
@@ -266,9 +273,11 @@ function specHTML(p,full){ const lay={one:'One rack',split:'A rack on each side'
  <h3>Mixes</h3><ol class="ch">${S.mixes.map((m,i)=>`<li><i>${i+1}</i>${esc(m.w)} · ${m.st}, ${m.rf}</li>`).join('')}</ol>
  <h3>Channel list</h3><ol class="ch">${p.ch.map((c,i)=>`<li><i>${i+1}</i>${esc(c)}</li>`).join('')}</ol>`; }
 document.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; const d=b.dataset; let r=true;
- if('inc' in d){S.n[d.inc]=Math.min(12,(S.n[d.inc]||0)+1);S.names={};S.fohEx=undefined;}
- else if('dec' in d){S.n[d.dec]=Math.max(0,(S.n[d.dec]||0)-1);if(d.dec[0]==='x'&&!S.n[d.dec]){S.extra=S.extra.filter(x=>'x'+x.id!==d.dec);delete S.n[d.dec];}S.names={};S.fohEx=undefined;}
- else if('addx' in d){S.extra=S.extra||[];const id=(S.xid=(S.xid||0)+1);S.extra.push({g:+d.addx,id,name:''});S.n['x'+id]=1;S.names={};S.fohEx=undefined;render();const el=document.querySelector(`[data-xname="${id}"]`);if(el)el.focus();return;}
+ if('inc' in d){const pl=d.inc[0]==='p'&&(S.players||[]).find(q=>'p'+q.id===d.inc);S.n[d.inc]=Math.min(pl?PT[pl.t][2]:12,(S.n[d.inc]||0)+1);S.names={};S.fohEx=undefined;}
+ else if('dec' in d){S.n[d.dec]=Math.max(0,(S.n[d.dec]||0)-1);if(d.dec[0]==='x'&&!S.n[d.dec]){S.extra=S.extra.filter(x=>'x'+x.id!==d.dec);delete S.n[d.dec];}if(d.dec[0]==='p'&&!S.n[d.dec]){S.players=S.players.filter(x=>'p'+x.id!==d.dec);delete S.n[d.dec];}S.names={};S.fohEx=undefined;}
+ else if('reset' in d){ if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Tap again to clear everything';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Start over';}},4000);r=false;} else {S=JSON.parse(S0);scrollTo({top:0});} }
+ else if('addp' in d){S.players=S.players||[];const id=(S.xid=(S.xid||4)+1);S.players.push({id,t:d.addp});S.n['p'+id]=1;S.names={};S.fohEx=undefined;}
+ else if('addx' in d){S.extra=S.extra||[];const id=(S.xid=(S.xid||4)+1);S.extra.push({g:+d.addx,id,name:''});S.n['x'+id]=1;S.names={};S.fohEx=undefined;render();const el=document.querySelector(`[data-xname="${id}"]`);if(el)el.focus();return;}
  else if('st' in d){const[i,v]=d.st.split(':');S.mixes[+i].st=v;}
  else if('rf' in d){const[i,v]=d.rf.split(':');S.mixes[+i].rf=v;}
  else if('rmx' in d){S.mixes.splice(+d.rmx,1);}
@@ -311,7 +320,7 @@ function rigText(){ const R=rig(), p=spec(), D=S.deal;
    `CHANNELS`,p.ch.map((c,i)=>`${i+1} ${c}`).join(' · '),'',
    `EQUIPMENT`,...R.L.map(x=>`${x.q}× ${x.k==='cat6l'?'Cat6 shielded cable 50 ft':G[x.k][0]}`),'',
    ...R.racks.map(r=>`${r.name.toUpperCase()}: ${G[r.case][0]}, ${r.used}/${r.size} spaces, ~${r.lb} lb`),'',
-   '---','Rig data (for Claude): '+JSON.stringify({n:S.n,names:S.names,mixes:S.mixes,foh:S.foh,fohEx:S.fohEx,rack:S.rack,travel:S.travel,mixAt:S.mixAt,twin:S.twin,redundant:S.redundant===true,extra:S.extra||[]})].filter((l,i,A)=>!(l===''&&A[i-1]==='')).join('\n'); }
+   '---','Rig data (for Claude): '+JSON.stringify({n:S.n,names:S.names,mixes:S.mixes,foh:S.foh,fohEx:S.fohEx,rack:S.rack,travel:S.travel,mixAt:S.mixAt,twin:S.twin,redundant:S.redundant===true,players:S.players,extra:S.extra||[]})].filter((l,i,A)=>!(l===''&&A[i-1]==='')).join('\n'); }
 async function sendRig(btn){ const D=S.deal;
   if(!String(D.contact||'').trim()||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(D.email||'').trim())){ say('Please add your name and a valid email.'); return; }
   btn.disabled=true; btn.textContent='Sending…'; const desc=rigText();
