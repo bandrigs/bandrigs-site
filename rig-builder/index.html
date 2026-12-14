@@ -233,6 +233,7 @@ function rig() { const p = spec(), M = S.mixes, wl = M.filter(m=>m.rf==='wireles
   return {racks, L, notes, tx, share, dn, fohN, outsNeeded, box, tracks}; }
 function panel(u) { const [k,label,n,img,cnt] = u, h = n*28;
   if (k==='psm') return `<div class="ru" style="height:${h}px"><img src="${P.psm300}" alt=""><img src="${cnt>1?P.psm300:P.blank}" alt="" ${cnt>1?'':'style="object-position:left"'}></div>`;
+  if (img==='macmini') { const m=`<img src="${P.macmini}" alt="" style="flex:0 0 auto;width:auto;height:86%;aspect-ratio:2.5/1;object-fit:fill">`; return `<div class="ru" style="height:${h}px;justify-content:center;align-items:flex-end;gap:10%;padding:0 0 2px;background:linear-gradient(#26292d,#141618)">${m}${m}</div>`; }
   if (img==='comb') return `<div class="ru drawn" style="height:${h}px"><span>${k.startsWith('pa')?'SHURE · '+k.toUpperCase()+'B ANTENNA COMBINER':'RF VENUE · COMBINE'}</span><i></i><i></i><i></i><i></i></div>`;
   return `<div class="ru" style="height:${h}px"><img src="${P[img]}" alt=""></div>`; }
 function rackHTML(r) { const free = Math.max(0, r.size - r.used);
