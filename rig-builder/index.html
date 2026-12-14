@@ -107,7 +107,7 @@ const psrc = pl => { const T=PT[pl.t], same=(S.players||[]).filter(q=>q.t===pl.t
 const PO = Object.keys(PT);
 const groupSrc = gi => [...(S.players||[]).filter(pl=>PT[pl.t][4]===gi).sort((x,y)=>PO.indexOf(x.t)-PO.indexOf(y.t)||x.id-y.id).map(psrc), ...SRC[gi][1], ...(S.extra||[]).filter(x=>x.g===gi).map(xsrc)];
 const allSrc = () => SRC.flatMap((g,gi)=>groupSrc(gi));
-let S = {step:0, n:{kick:1,snare:1,toms:2,hat:1,oh:2,p1:1,p2:1,p3:1,p4:2,tracks:2,click:1,lvox:1,bvox:2}, players:[{id:1,t:'bass'},{id:2,t:'egtr'},{id:3,t:'egtr'},{id:4,t:'keys'}], xid:4, names:{},
+let S = {step:0, n:{kick:1,snare:1,toms:2,hat:1,oh:2,p1:1,p2:2,p3:2,p4:2,tracks:2,click:1,lvox:1,bvox:2}, players:[{id:1,t:'bass'},{id:2,t:'egtr'},{id:3,t:'egtr'},{id:4,t:'keys'}], xid:4, names:{},
   mixes:[{w:'Lead vocal',st:'mono',rf:'wireless'},{w:'Guitar 1',st:'mono',rf:'wireless'},{w:'Guitar 2',st:'mono',rf:'wireless'},{w:'Bass',st:'mono',rf:'wireless'},{w:'Keys',st:'stereo',rf:'wired'},{w:'Drums',st:'stereo',rf:'wired'}],
   foh:'all', fohSome:'', rack:'one', mixAt:'rack', act:'band', hours:8, deal:{client:'',contact:'',email:'',date:'',notes:''}};
 const exOf = ch => (S.fohEx ?? ch.map((c,i)=>/click|talkback/i.test(c)?i:-1)).filter(i=>i>=0&&i<ch.length);
@@ -302,7 +302,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b
  if('inc' in d){const pl=d.inc[0]==='p'&&(S.players||[]).find(q=>'p'+q.id===d.inc);S.n[d.inc]=Math.min(pl?PT[pl.t][2]:12,(S.n[d.inc]||0)+1);S.names={};S.fohEx=undefined;}
  else if('dec' in d){S.n[d.dec]=Math.max(0,(S.n[d.dec]||0)-1);if(d.dec[0]==='x'&&!S.n[d.dec]){S.extra=S.extra.filter(x=>'x'+x.id!==d.dec);delete S.n[d.dec];}if(d.dec[0]==='p'&&!S.n[d.dec]){S.players=S.players.filter(x=>'p'+x.id!==d.dec);delete S.n[d.dec];}S.names={};S.fohEx=undefined;}
  else if('reset' in d){ if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Tap again to clear everything';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Start over';}},4000);r=false;} else {S=JSON.parse(S0);Object.assign(S,{n:{},players:[],extra:[],mixes:[],names:{},fohEx:undefined,mixAuto:true});scrollTo({top:0});} }
- else if('addp' in d){S.players=S.players||[];const id=(S.xid=(S.xid||4)+1);S.players.push({id,t:d.addp});S.n['p'+id]=1;S.names={};S.fohEx=undefined;}
+ else if('addp' in d){S.players=S.players||[];const id=(S.xid=(S.xid||4)+1);S.players.push({id,t:d.addp});S.n['p'+id]=(d.addp==='egtr'||d.addp==='keys')?2:1;S.names={};S.fohEx=undefined;}
  else if('addx' in d){S.extra=S.extra||[];const id=(S.xid=(S.xid||4)+1);S.extra.push({g:+d.addx,id,name:''});S.n['x'+id]=1;S.names={};S.fohEx=undefined;render();const el=document.querySelector(`[data-xname="${id}"]`);if(el)el.focus();return;}
  else if('st' in d){const[i,v]=d.st.split(':');S.mixes[+i].st=v;}
  else if('rf' in d){const[i,v]=d.rf.split(':');S.mixes[+i].rf=v;}
