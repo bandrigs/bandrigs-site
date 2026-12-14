@@ -148,6 +148,9 @@ const G = { // catalog name, what it does, rack U, lb (from master catalog)
  plplus:['Furman PL-PLUS C','Power conditioner with lights and voltmeter',1,12,'plplusc'],
  router:['GL.iNet GL-SFT1200 Opal router','Wi-Fi so each player adjusts their own mix from a phone (rear rails)',0,2],
  play:['iConnectivity PlayAUDIO1U','Runs tracks from two computers with instant backup switching',1,4,'playaudio'],
+ macmini:['Apple Mac mini M4','Playback computer',0,1.6],
+ mac1u:['Sonnet RackMac mini 1U shelf','Holds 2 Mac minis, M1/M2 models only (the M4 is too tall for 1U)',1,6,'macmini'],
+ mac2u:['RackMountIt RM-AP-T2 2U Mac mini shelf','Holds 2 Mac mini M4 computers side by side',2,5,'macmini'],
  drawer:['Tecmojo 2U lockable drawer','Bodypacks, earphones and spares',2,10,'drawer'],
  cat6:['Digital Audio Labs Cat6 shielded 25 ft','AES50 link from the S16 to the mixer',0,1],
  cat6l:['Cat6 shielded cable 50 ft','Longer link to the stage box at the drums',0,2],
@@ -159,7 +162,7 @@ const G = { // catalog name, what it does, rack U, lb (from master catalog)
 const PR = {wing:[1799,'1722320000000121001'],dl8:[669,'1722320000000123001'],dl16:[729,'1722320000000106002'],s16:[579,'1722320000000120010'],s32:[689,'1722320000000236001'],
  dn4816:[309,'1722320000000124001'],psm:[989,'1722320000000125001'],p3r:[399,'1722320000000238001'],se215:[99,'1722320000000239001'],p2:[37.82,'1722320000000234002'],xlr:[20,'1722320000000239010'],
  comb4:[1799,'1722320000000129001'],comb6:[2549,'1722320000000240001'],comb8:[2889,'1722320000000241001'],pl8c:[327.95,'1722320000000120001'],plplus:[386.95,'1722320000000242001'],
- router:[50,'1722320000000243001'],play:[1199.99,'1722320000000127001'],drawer:[60,'1722320000000238010'],cat6:[30,'1722320000000247001'],cat6l:[50,'1722320000000247001'],
+ router:[50,'1722320000000243001'],play:[1199.99,'1722320000000127001'],macmini:[899,'1722320000000128001'],mac1u:[249.99,'1722320000000259001'],mac2u:[139.99,'1722320000000260001'],drawer:[60,'1722320000000238010'],cat6:[30,'1722320000000247001'],cat6l:[50,'1722320000000247001'],
  grr6:[369.99,'1722320000000244001'],grr8:[489.99,'1722320000000117001'],grr10:[519.99,'1722320000000245001'],gt12:[699.99,'1722320000000119001'],shk8:[999.99,'1722320000000124010'],shk12:[1099.99,'1722320000000246001'],
  twin:[1539,'1722320000000234011'],pldmc:[354.40,'1722320000000255001'],hpext:[10.98,'1722320000000257001'],dmx:[20,'1722320000000258001'],parts:[125,'1722320000000126001'],labor:[125,'1722320000000127010']};
 G.twin=['Shure PSM 300 Twin Pack Pro (P3TRA215TWP)','1 transmitter (half rack) + 2 P3RA bodypacks + 2 SE215 earphones: two mono mixes share it (MixMode)',0.5,5];
@@ -191,7 +194,8 @@ function rig() { const p = spec(), M = S.mixes, wl = M.filter(m=>m.rf==='wireles
   const psmU = []; for (let i=0;i<Math.ceil(tx/2);i++) { const k=kinds.slice(i*2,i*2+2); psmU.push(['psm', `Shure PSM 300 · ${k.length===2&&k[0]===k[1]?'2 '+k[0]+' transmitters':k.map(x=>x+' transmitter').join(' + ')}`, 1, 'psmpair', k.length]); }
   const U = k => [k, G[k][0], G[k][2], G[k][4]];
   let racks;
-  const mixUnits = [U('pldmc'), ...psmU, ...(comb?[U(comb)]:[]), U('wing'), ...(tracks?[U('play')]:[])];
+  const shelf = S.macShelf==='1u' ? 'mac1u' : 'mac2u'; // redundancy = PlayAUDIO1U + 2 Mac minis on a rack shelf (M4 needs 2U)
+  const mixUnits = [U('pldmc'), ...psmU, ...(comb?[U(comb)]:[]), U('wing'), ...(tracks?[U('play'),U(shelf)]:[])];
   const outU = Array.from({length:dn}, (_,i)=>{const u=U('dn4816'); u[1]=`Midas DN4816-O · ${fohN&&i===dn-1?'FOH split':'in-ear outputs'}`; return u;});
   const boxU = box ? [U(box)] : [];
   if (two) racks = [{name:'Rack 1 · Mix', units:[...mixUnits, U('drawer')], rear:['GL.iNet router']}, {name:'Rack 2 · Stage + split', units:[U('drawer'), U('pldmc'), ...boxU, ...outU]}];
@@ -209,7 +213,7 @@ function rig() { const p = spec(), M = S.mixes, wl = M.filter(m=>m.rf==='wireles
   if (S.twin!==false) { add('twin',share,R1,'For: '+pairs.join('; ')); add('psm',tx-share,R1,'For: '+solo.join('; ')); } else { add('psm',tx,R1,'For: '+[...pairs,...solo].join('; ')); add('p3r',share,'With players'); add('se215',share,'With players'); }
   add('hpext',wired,'With players');
   if (comb) add(comb,1,R1);
-  if (tracks) add('play',1,R1);
+  if (tracks) { add('play',1,R1); add(shelf,1,R1); add('macmini',2,R1,'Main + backup playback computers, on the shelf'); }
   add('pldmc',two?2:1,two?'Rack 1 + Rack 2':'Rack');
   add('drawer',racks.length,two?'Rack 1 + Rack 2':'Rack');
   add('router',1,R1+', rear rails');
@@ -219,8 +223,9 @@ function rig() { const p = spec(), M = S.mixes, wl = M.filter(m=>m.rf==='wireles
   // list order = top to bottom as racked (rack 1, then rack 2), then rear rails and cases, then gear with players and cables
   const rank={}; let n=0; for (const r of racks) for (const u of r.units) { const k=u[0]==='psm'?['twin','psm']:[u[0]]; k.forEach(x=>{ if(!(x in rank)) rank[x]=n++; }); }
   rank.router=n++; for (const r of racks) if(!(r.case in rank)) rank[r.case]=n++;
+  if (shelf in rank) rank.macmini = rank[shelf]+0.5;
   L.forEach((x,i)=>x._o=(x.k in rank?rank[x.k]:1000+i)); L.sort((a,b)=>a._o-b._o);
-  return {racks, L, notes, tx, share, dn, fohN, outsNeeded, box}; }
+  return {racks, L, notes, tx, share, dn, fohN, outsNeeded, box, tracks}; }
 function panel(u) { const [k,label,n,img,cnt] = u, h = n*28;
   if (k==='psm') return `<div class="ru" style="height:${h}px"><img src="${P.psm300}" alt=""><img src="${cnt>1?P.psm300:P.blank}" alt="" ${cnt>1?'':'style="object-position:left"'}></div>`;
   if (img==='comb') return `<div class="ru drawn" style="height:${h}px"><span>RF VENUE · COMBINE</span><i></i><i></i><i></i><i></i></div>`;
@@ -234,7 +239,7 @@ function rigHTML() { const R = rig();
   const stage = (R.box==='dl8' || S.rack==='drum') ? `<figure class="rack onstage"><figcaption><b>On stage</b><span>${R.box==='dl8'?'Midas DL8':esc(G[R.box][0])} by the ${S.rack==='drum'?'drum riser':'performer'}</span></figcaption><img src="${R.box==='dl8'?P.dl8:P[G[R.box][4]]}" alt="${R.box} stage box" style="width:100%;border-radius:6px"></figure>` : '';
   return `<div class="racks2">${R.racks.map(rackHTML).join('')}${stage}</div>
   ${R.notes.length?`<div class="card">${R.notes.map(n=>`<p class="warn" style="margin:2px 0">${esc(n)}</p>`).join('')}</div>`:''}
-  <div class="card"><h3>${CLIENT?'Equipment list':'Product list and estimate'}</h3>${!CLIENT&&R.tx>1?`<div class="chips" style="margin-bottom:10px">${chip(S.twin!==false,'data-twin="1"','Twin Pack Pro for mono pairs','1 transmitter + 2 packs, $1,539')}${chip(S.twin===false,'data-twin="0"','Single P3TRA215CL systems','1 transmitter + 1 pack, $989, extra packs added')}</div>`:''}${plTable(R,!CLIENT)}
+  <div class="card"><h3>${CLIENT?'Equipment list':'Product list and estimate'}</h3>${!CLIENT&&R.tx>1?`<div class="chips" style="margin-bottom:10px">${chip(S.twin!==false,'data-twin="1"','Twin Pack Pro for mono pairs','1 transmitter + 2 packs, $1,539')}${chip(S.twin===false,'data-twin="0"','Single P3TRA215CL systems','1 transmitter + 1 pack, $989, extra packs added')}</div>`:''}${!CLIENT&&R.tracks?`<div class="chips" style="margin-bottom:10px">${chip(S.macShelf!=='1u','data-shelf="2u"','2U shelf for Mac mini M4','RackMountIt RM-AP-T2, $139.99')}${chip(S.macShelf==='1u','data-shelf="1u"','1U shelf, older Mac minis only','Sonnet RackMac mini (M1/M2), $249.99')}</div>`:''}${plTable(R,!CLIENT)}
   <p class="hint">${CLIENT?'Ken checks every part with you on a call and sends your quote with the full price.':'Street prices from the master catalog. Each line becomes its own line on the Zoho Books estimate. Change the build hours here; adjust prices on the estimate.'}</p></div>`; }
 function plTable(R,live){ const E=estLines(R), tot=E.reduce((a,x)=>a+x.amt,0);
   return `<table class="pl"><tr class="hd"><th>Qty</th><th>Product</th><th>Where</th>${live?'<th class="n">Unit</th><th class="n">Amount</th>':''}</tr>${E.filter(x=>live||x.k!=='labor').map(x=>`<tr><td><b>${x.k==='labor'&&live?`<input class="hrs" type="number" min="0" step="0.5" value="${x.q}" data-hours aria-label="Build hours">`:x.q}</b></td><td><b>${esc(x.k==='cat6l'?'Cat6 shielded cable 50 ft':x.name)}</b><small>${esc(x.desc)}</small></td><td>${esc(x.where)}</td>${live?`<td class="n">${money(x.rate)}</td><td class="n">${money(x.amt)}</td>`:''}</tr>`).join('')}${live?`<tr class="tot"><td></td><td>Estimate total (before shipping and tax)</td><td></td><td></td><td class="n">${money(tot)}</td></tr>`:''}</table>`; }
@@ -255,7 +260,7 @@ function render(){ syncMixes(); prog(); const p=spec(); let h='';
  if (S.step===0) {
   h=`<h2>What plugs in on stage?</h2><p>Each count is one channel. We build your channel list as you go, and you can rename any channel at the bottom.</p>`+
   SRC.map(([g],gi)=>`<div class="card"><h3>${g}</h3>${PNOTE[gi]?`<p class="hint" style="margin:-4px 0 10px">${PNOTE[gi]}</p>`:''}<div class="grid">${groupSrc(gi).map(s=>`<div class="src"><div>${s[0][0]==='x'?`<input class="xname" data-xname="${s[0].slice(1)}" value="${esc((S.extra.find(x=>'x'+x.id===s[0])||{}).name)}" placeholder="Name it" aria-label="Channel name">`:s[1]}${s[2]?`<small>${s[2]}</small>`:''}</div><div class="stp"><button data-dec="${s[0]}" aria-label="Fewer ${s[1]}">−</button><output>${S.n[s[0]]||0}</output><button data-inc="${s[0]}" aria-label="More ${s[1]}">+</button></div></div>`).join('')}${Object.keys(PT).filter(t=>PT[t][4]===gi).map(t=>`<button class="src addx" data-addp="${t}">+ Add ${t==='keys'?'a keys player':PT[t][0].toLowerCase()}</button>`).join('')||`<button class="src addx" data-addx="${gi}">+ Add a channel</button>`}</div></div>`).join('')+
-  ((S.n.tracks||0)>0?`<div class="card"><h3>Do you need a backup playback computer?</h3><p class="hint" style="margin:0 0 10px">Some acts run tracks from two computers so the show keeps going if one fails. Most bands run one.</p><div class="chips">${chip(S.redundant!==true,'data-red="0"','No, one computer')}${chip(S.redundant===true,'data-red="1"','Yes, add backup','Two computers with instant switching')}</div></div>`:'')+
+  ((S.n.tracks||0)>0?`<div class="card"><h3>Do you need a backup playback computer?</h3><p class="hint" style="margin:0 0 10px">Some acts run tracks from two computers so the show keeps going if one fails. Most bands run one.</p><div class="chips">${chip(S.redundant!==true,'data-red="0"','No, one computer')}${chip(S.redundant===true,'data-red="1"','Yes, add backup','Two Mac minis with instant switching')}</div></div>`:'')+
   `<div class="card"><h3>Your channel list (${p.N})</h3><table><tr><th style="width:48px">Ch</th><th>Name</th></tr>${p.ch.map((c,i)=>`<tr><td>${i+1}</td><td><input data-name="${i}" value="${esc(c)}" aria-label="Channel ${i+1} name"></td></tr>`).join('')}</table></div>`;
  } else if (S.step===1) {
   h=`<h2>Who needs their own in-ear mix?</h2><p>One row per mix. Stereo sounds the most natural. Mono lets two players share one wireless transmitter, which saves money. Wired works for drummers and keys players who stay put.</p>
@@ -319,6 +324,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b
  else if('rack' in d){S.rack=d.rack;}
  else if('tr' in d){S.travel=d.tr;}
  else if('twin' in d){S.twin=d.twin==='1';}
+ else if('shelf' in d){S.macShelf=d.shelf;}
  else if('red' in d){S.redundant=d.red==='1';}
  else if('next' in d){S.step++;scrollTo({top:0});}
  else if('back' in d){S.step--;scrollTo({top:0});}
@@ -355,7 +361,7 @@ function rigText(){ const R=rig(), p=spec(), D=S.deal;
    'PERSONAL MIXES', pad('Mix',5)+pad('Player',16)+pad('Format',8)+'Connection', ...S.mixes.map((m,i)=>pad(two(i+1),5)+pad(m.w,16)+pad(m.st[0].toUpperCase()+m.st.slice(1),8)+m.rf[0].toUpperCase()+m.rf.slice(1)),'',
    'INPUT PATCH', pad('Ch',4)+pad('Source',cw)+pad('Ch',4)+'Source', ...Array.from({length:half},(_,i)=>pad(two(i+1),4)+pad(p.ch[i],cw)+(p.ch[i+half]!==undefined?pad(two(i+half+1),4)+p.ch[i+half]:'')),'',
    'GEAR (top to bottom as racked)', pad('Qty',5)+pad('Equipment',gw)+'Where', ...R.L.map(x=>pad(x.q,5)+pad(x.k==='cat6l'?'Cat6 shielded cable 50 ft':G[x.k][0],gw)+x.where+(x.note?NB+'('+x.note+')':'')),'',
-   'Rig data (for Claude): '+JSON.stringify({n:S.n,names:S.names,mixes:S.mixes,foh:S.foh,fohEx:S.fohEx,rack:S.rack,travel:S.travel,mixAt:S.mixAt,twin:S.twin,redundant:S.redundant===true,players:S.players,extra:S.extra||[]})].filter(l=>l!==null).join('\n'); }
+   'Rig data (for Claude): '+JSON.stringify({n:S.n,names:S.names,mixes:S.mixes,foh:S.foh,fohEx:S.fohEx,rack:S.rack,travel:S.travel,mixAt:S.mixAt,twin:S.twin,macShelf:S.macShelf,redundant:S.redundant===true,players:S.players,extra:S.extra||[]})].filter(l=>l!==null).join('\n'); }
 async function sendRig(btn){ const D=S.deal;
   if(!String(D.contact||'').trim()||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(D.email||'').trim())){ say('Please add your name and a valid email.'); return; }
   btn.disabled=true; btn.textContent='Sending…'; const desc=rigText();
