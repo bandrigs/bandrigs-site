@@ -133,8 +133,8 @@ const G = { // catalog name, what it does, rack U, lb (from master catalog)
  s32:['Behringer S32','32-input stage box with 16 outputs',3,10.8,'s32'],
  dn4816:['Midas DN4816-O','16 analog outputs: extra in-ear feeds or the house split',1,4.4,'dn4816o'],
  psm:['Shure PSM 300 system (P3TR112GR)','Wireless in-ear system: transmitter, bodypack, SE112 earphones',0.5,2.5,'psm300'],
- p3r:['Shure P3R bodypack (PSM 300)','Second bodypack for a shared mono transmitter (MixMode)',0,0.22],
- se215:['Shure SE215 earphones','Earphones for the extra bodypacks',0,0.1],
+ p3r:['Shure P3R bodypack (PSM 300)','Extra bodypack: two mono mixes share one transmitter (MixMode), so each player still gets a pack',0,0.22],
+ se215:['Shure SE215 earphones','Earphones for each extra bodypack',0,0.1],
  p2:['Behringer Powerplay P2','Wired in-ear belt amp, no batteries',0,0.31],
  xlr:['Czgor XLR cable 25 ft','Feeds each wired in-ear pack',0,0.5],
  comb4:['RF Venue COMB4CPB','Combines 4 transmitters into one directional antenna',1,15,'comb'],
@@ -161,7 +161,7 @@ const PR = {wing:[1799,'1722320000000121001'],dl8:[669,'1722320000000123001'],dl
  router:[50,'1722320000000243001'],play:[1199.99,'1722320000000127001'],drawer:[60,'1722320000000238010'],cat6:[30,'1722320000000247001'],cat6l:[50,'1722320000000247001'],
  grr6:[369.99,'1722320000000244001'],grr8:[489.99,'1722320000000117001'],grr10:[519.99,'1722320000000245001'],gt12:[699.99,'1722320000000119001'],shk8:[999.99,'1722320000000124010'],shk12:[1099.99,'1722320000000246001'],
  twin:[1539,'1722320000000234011'],pldmc:[354.40,'1722320000000255001'],hpext:[10.98,'1722320000000257001'],dmx:[20,'1722320000000258001'],parts:[125,'1722320000000126001'],labor:[125,'1722320000000127010']};
-G.twin=['Shure PSM 300 Twin Pack Pro (P3TRA215TWP)','Two wireless in-ear systems: 2 transmitters, 2 bodypacks, 2 sets of SE215 earphones',0.5,5];
+G.twin=['Shure PSM 300 Twin Pack Pro (P3TRA215TWP)','1 Twin Pack = 2 transmitters (side by side in 1 rack space), 2 bodypacks, 2 sets of SE215 earphones',0.5,5];
 G.parts=['Cables, Cat6 snake, rack hardware and labels','Internal wiring, patch cables and labels',0,0];
 G.labor=['Build and service labor (per hour)','Build, wiring, programming and testing',0,0];
 const money = n => '$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -199,7 +199,9 @@ function rig() { const p = spec(), M = S.mixes, wl = M.filter(m=>m.rf==='wireles
   const R1 = two?'Rack 1':'Rack'; const L = []; const add = (k,q,where) => { if (q>0) L.push({k,q,where}); };
   add('wing',1,R1); if (box) add(box,1, drum ? 'On stage, at the drums' : two?'Rack 2':'Rack');
   add('dn4816',dn, two?'Rack 2':'Rack');
-  if (S.twin!==false) { add('twin',Math.floor(tx/2),R1); add('psm',tx%2,R1); } else { add('psm',tx,R1); add('p3r',share,'With players'); add('se215',share,'With players'); }
+  if (S.twin!==false) { add('twin',Math.floor(tx/2),R1); add('psm',tx%2,R1); } else add('psm',tx,R1);
+  // every wireless mix needs its own bodypack: each system includes one per transmitter, so add one per shared mono transmitter
+  add('p3r',share,'With players'); add('se215',share,'With players');
   add('hpext',wired,'With players');
   if (comb) add(comb,1,R1);
   if (tracks) add('play',1,R1);
