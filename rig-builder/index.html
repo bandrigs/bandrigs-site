@@ -324,13 +324,13 @@ function rigText(){ const R=rig(), p=spec(), D=S.deal;
   const foh={all:`A/B split of all ${p.N} channels to the house`,some:`${p.N-exOf(p.ch).length} of ${p.N} channels to the house${exOf(p.ch).length?' (not '+exOf(p.ch).map(i=>p.ch[i]).join(', ')+')':''}`,rig:'We mix FOH from the rig (L/R to the PA)',none:'No front of house'}[S.foh];
   const ex=exOf(p.ch).length, mix={rack:'each player from their phone',tech:'our tech at side stage',house:'the venue engineer'}[S.mixAt]||'-';
   const fohS={all:`all ${p.N} to the house`,some:`${p.N-ex} of ${p.N} to the house`+(ex?' (not '+exOf(p.ch).map(i=>p.ch[i]).join(', ')+')':''),rig:'mixed from the rig (L/R to the PA)',none:'none'}[S.foh];
-  return [`RIG BUILDER REQUEST: ${D.client||'-'}`,`Needed by ${D.date||'-'}`+(S.travel?` · travels: ${S.travel}`:'')+` · ${lay}`, D.notes?'Notes: '+D.notes:'','',
-   `SUMMARY`,`${p.N} inputs · ${S.mixes.length} in-ear mixes · ${R.tx} PSM 300 transmitters · ${R.racks.length} rack${R.racks.length>1?'s':''}`,`House (FOH): ${fohS}`,`Mixes run by ${mix}`,'',
-   `IN-EAR MIXES`,S.mixes.map((m,i)=>`${i+1} ${m.w} (${m.st}, ${m.rf})`).join(' · '),'',
-   `CHANNELS`,p.ch.map((c,i)=>`${i+1} ${c}`).join(' · '),'',
-   `EQUIPMENT`,...R.L.map(x=>`${x.q}× ${x.k==='cat6l'?'Cat6 shielded cable 50 ft':G[x.k][0]}`),'',
-   ...R.racks.map(r=>`${r.name.toUpperCase()}: ${G[r.case][0]}, ${r.used}/${r.size} spaces, ~${r.lb} lb`),'',
-   '---','Rig data (for Claude): '+JSON.stringify({n:S.n,names:S.names,mixes:S.mixes,foh:S.foh,fohEx:S.fohEx,rack:S.rack,travel:S.travel,mixAt:S.mixAt,twin:S.twin,redundant:S.redundant===true,players:S.players,extra:S.extra||[]})].filter((l,i,A)=>!(l===''&&A[i-1]==='')).join('\n'); }
+  return [`${D.client||'-'} · needed by ${D.date||'-'}`+(S.travel?` · ${S.travel}`:'')+` · ${lay}`, D.notes?'Notes: '+D.notes:'',
+   `Summary: ${p.N} inputs · ${S.mixes.length} in-ear mixes · ${R.tx} PSM 300 transmitters · ${R.racks.length} rack${R.racks.length>1?'s':''} · house: ${fohS} · mixes run by ${mix}`,
+   `Mixes: `+S.mixes.map((m,i)=>`${i+1} ${m.w} (${m.st}, ${m.rf})`).join(' · '),
+   `Channels: `+p.ch.map((c,i)=>`${i+1} ${c}`).join(' · '),
+   `Gear: `+R.L.map(x=>`${x.q}× ${x.k==='cat6l'?'Cat6 shielded cable 50 ft':G[x.k][0]}`).join(' · '),
+   ...R.racks.map(r=>`${r.name}: ${G[r.case][0]}, ${r.used}/${r.size} spaces, ~${r.lb} lb`),
+   'Rig data (for Claude): '+JSON.stringify({n:S.n,names:S.names,mixes:S.mixes,foh:S.foh,fohEx:S.fohEx,rack:S.rack,travel:S.travel,mixAt:S.mixAt,twin:S.twin,redundant:S.redundant===true,players:S.players,extra:S.extra||[]})].filter(Boolean).join('\n'); }
 async function sendRig(btn){ const D=S.deal;
   if(!String(D.contact||'').trim()||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(D.email||'').trim())){ say('Please add your name and a valid email.'); return; }
   btn.disabled=true; btn.textContent='Sending…'; const desc=rigText();
