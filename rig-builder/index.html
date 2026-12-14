@@ -156,7 +156,7 @@ function estLines(R){ const L = R.L.map(x=>({k:x.k,q:x.q,where:x.where})); L.pus
 
 function rig() { const p = spec(), M = S.mixes, wl = M.filter(m=>m.rf==='wireless');
   const st = wl.filter(m=>m.st==='stereo').length, mo = wl.filter(m=>m.st==='mono').length, tx = st + Math.ceil(mo/2), share = Math.floor(mo/2);
-  const wired = M.filter(m=>m.rf==='wired').length, N = p.N, tracks = (S.n.tracks||0) > 0;
+  const wired = M.filter(m=>m.rf==='wired').length, N = p.N, tracks = (S.n.tracks||0) > 0 && S.redundant===true;
   const fohN = S.foh==='all' ? N : S.foh==='some' ? N-exOf(p.ch).length : 0;
   const box = N<=8 ? 'dl8' : N<=16 ? 'dl16' : N<=32 ? 's32' : 's32';
   const boxOuts = {dl8:8, dl16:8, s16:8, s32:16}[box];
@@ -215,6 +215,7 @@ function render(){ prog(); const p=spec(); let h='';
  if (S.step===0) {
   h=`<h2>What plugs in on stage?</h2><p>Each count is one channel. We build your channel list as you go, and you can rename any channel at the bottom.</p>`+
   SRC.map(([g,items])=>`<div class="card"><h3>${g}</h3><div class="grid">${items.map(s=>`<div class="src"><div>${s[1]}${s[2]?`<small>${s[2]}</small>`:''}</div><div class="stp"><button data-dec="${s[0]}" aria-label="Fewer ${s[1]}">−</button><output>${S.n[s[0]]||0}</output><button data-inc="${s[0]}" aria-label="More ${s[1]}">+</button></div></div>`).join('')}</div></div>`).join('')+
+  ((S.n.tracks||0)>0?`<div class="card"><h3>Do you need a backup playback computer?</h3><p class="hint" style="margin:0 0 10px">Some acts run tracks from two computers so the show keeps going if one fails. Most bands run one.</p><div class="chips">${chip(S.redundant!==true,'data-red="0"','No, one computer')}${chip(S.redundant===true,'data-red="1"','Yes, add backup','Two computers with instant switching')}</div></div>`:'')+
   `<div class="card"><h3>Your channel list (${p.N})</h3><table><tr><th style="width:48px">Ch</th><th>Name</th></tr>${p.ch.map((c,i)=>`<tr><td>${i+1}</td><td><input data-name="${i}" value="${esc(c)}" aria-label="Channel ${i+1} name"></td></tr>`).join('')}</table></div>`;
  } else if (S.step===1) {
   h=`<h2>Who needs their own in-ear mix?</h2><p>One row per mix. Stereo sounds the most natural. Mono lets two players share one wireless transmitter, which saves money. Wired works for drummers and keys players who stay put.</p>
@@ -275,6 +276,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b
  else if('rack' in d){S.rack=d.rack;}
  else if('tr' in d){S.travel=d.tr;}
  else if('twin' in d){S.twin=d.twin==='1';}
+ else if('red' in d){S.redundant=d.red==='1';}
  else if('next' in d){S.step++;scrollTo({top:0});}
  else if('back' in d){S.step--;scrollTo({top:0});}
  else if('go' in d){S.step=+d.go;scrollTo({top:0});}
@@ -301,7 +303,7 @@ function rigText(){ const R=rig(), p=spec(), D=S.deal;
    'CHANNEL LIST',...p.ch.map((c,i)=>`${i+1}. ${c}`),'',
    'EQUIPMENT LIST',...R.L.map(x=>`${x.q} x ${x.k==='cat6l'?'Cat6 shielded cable 50 ft':G[x.k][0]} (${x.where})`),'',
    'RACKS',...R.racks.map(r=>`${r.name}: ${G[r.case][0]}, ${r.used} of ${r.size} spaces, about ${r.lb} lb: `+r.units.map(u=>u[1]).join(', ')),'',
-   'Rig data (for Claude): '+JSON.stringify({n:S.n,names:S.names,mixes:S.mixes,foh:S.foh,fohEx:S.fohEx,rack:S.rack,travel:S.travel,mixAt:S.mixAt,twin:S.twin})].join('\n'); }
+   'Rig data (for Claude): '+JSON.stringify({n:S.n,names:S.names,mixes:S.mixes,foh:S.foh,fohEx:S.fohEx,rack:S.rack,travel:S.travel,mixAt:S.mixAt,twin:S.twin,redundant:S.redundant===true})].join('\n'); }
 async function sendRig(btn){ const D=S.deal;
   if(!String(D.contact||'').trim()||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(D.email||'').trim())){ say('Please add your name and a valid email.'); return; }
   btn.disabled=true; btn.textContent='Sending…'; const desc=rigText();
