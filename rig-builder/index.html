@@ -216,6 +216,10 @@ function rig() { const p = spec(), M = S.mixes, wl = M.filter(m=>m.rf==='wireles
   if (two) { add('cat6',1,'Cables, rack to rack'); add('dmx',1,'Cables, rack to rack'); }
   if (drum) add('cat6l',1,'Cables, to the drums');
   for (const r of racks) add(r.case,1,r.name);
+  // list order = top to bottom as racked (rack 1, then rack 2), then rear rails and cases, then gear with players and cables
+  const rank={}; let n=0; for (const r of racks) for (const u of r.units) { const k=u[0]==='psm'?['twin','psm']:[u[0]]; k.forEach(x=>{ if(!(x in rank)) rank[x]=n++; }); }
+  rank.router=n++; for (const r of racks) if(!(r.case in rank)) rank[r.case]=n++;
+  L.forEach((x,i)=>x._o=(x.k in rank?rank[x.k]:1000+i)); L.sort((a,b)=>a._o-b._o);
   return {racks, L, notes, tx, share, dn, fohN, outsNeeded, box}; }
 function panel(u) { const [k,label,n,img,cnt] = u, h = n*28;
   if (k==='psm') return `<div class="ru" style="height:${h}px"><img src="${P.psm300}" alt=""><img src="${cnt>1?P.psm300:P.blank}" alt="" ${cnt>1?'':'style="object-position:left"'}></div>`;
