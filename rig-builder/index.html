@@ -344,13 +344,18 @@ function rigText(){ const R=rig(), p=spec(), D=S.deal;
   const foh={all:`A/B split of all ${p.N} channels to the house`,some:`${p.N-exOf(p.ch).length} of ${p.N} channels to the house${exOf(p.ch).length?' (not '+exOf(p.ch).map(i=>p.ch[i]).join(', ')+')':''}`,rig:'We mix FOH from the rig (L/R to the PA)',none:'No front of house'}[S.foh];
   const ex=exOf(p.ch).length, mix={rack:'each player from their phone',tech:'our tech at side stage',house:'the venue engineer'}[S.mixAt]||'-';
   const fohS={all:`all ${p.N} to the house`,some:`${p.N-ex} of ${p.N} to the house`+(ex?' (not '+exOf(p.ch).map(i=>p.ch[i]).join(', ')+')':''),rig:'mixed from the rig (L/R to the PA)',none:'none'}[S.foh];
-  return [`${D.client||'-'} · needed by ${D.date||'-'}`+(S.travel?` · ${S.travel}`:'')+` · ${lay}`, D.notes?'Notes: '+D.notes:'',
-   'Summary:',`• ${p.N} inputs`,`• ${S.mixes.length} in-ear mixes, ${R.tx} PSM 300 transmitters`,`• ${R.racks.length} rack${R.racks.length>1?'s':''}`,`• House: ${fohS}`,`• Mixes run by ${mix}`,
-   'Mixes:',...S.mixes.map((m,i)=>`${i+1}. ${m.w} (${m.st}, ${m.rf})`),
-   'Channels:',...p.ch.map((c,i)=>`${i+1}. ${c}`),
-   'Gear:',...R.L.map(x=>`• ${x.q}× ${x.k==='cat6l'?'Cat6 shielded cable 50 ft':G[x.k][0]}${x.note?' ('+x.note+')':''}`),
-   'Rack:',...R.racks.map(r=>`• ${r.name}: ${G[r.case][0]}, ${r.used}/${r.size} spaces, ~${r.lb} lb`),
-   'Rig data (for Claude): '+JSON.stringify({n:S.n,names:S.names,mixes:S.mixes,foh:S.foh,fohEx:S.fohEx,rack:S.rack,travel:S.travel,mixAt:S.mixAt,twin:S.twin,redundant:S.redundant===true,players:S.players,extra:S.extra||[]})].filter(Boolean).join('\n'); }
+  // email layout (Ken, Dec 13): aligned text tables. Zoho turns each line break into <br> and the template uses a monospace font; padding uses no-break spaces so columns hold.
+  const NB=' ', pad=(t,w)=>{t=String(t); return t.length>=w?t+NB+NB:t+NB.repeat(w-t.length);}, two=n=>String(n).padStart(2,'0');
+  const wlN=S.mixes.filter(m=>m.rf==='wireless').length, mon=['mono','stereo'].flatMap(st=>['wireless','wired'].map(rf=>{const c=S.mixes.filter(m=>m.st===st&&m.rf===rf).length;return c?`${c} ${st} ${rf}`:'';})).filter(Boolean).join(' + ');
+  const half=Math.ceil(p.ch.length/2), cw=Math.max(14,...p.ch.map(c=>c.length+2)), gw=Math.max(20,...R.L.map(x=>(x.k==='cat6l'?'Cat6 shielded cable 50 ft':G[x.k][0]).length+2));
+  const rackTxt=R.racks.map(r=>`${G[r.case][0]} · ${r.used}/${r.size} spaces · ~${r.lb} lb`).join(' + ');
+  return [`THE MONITOR RIG: ${D.client||'-'}`,`${p.N} INPUTS / ${S.mixes.length} PERSONAL MIXES / ${R.racks.length} RACK${R.racks.length>1?'S':''}`,
+   `Needed by ${D.date||'-'}`+(S.travel?` · ${S.travel}`:'')+` · ${lay}`, D.notes?'Notes: '+D.notes:null,'',
+   'AT A GLANCE', pad('Monitoring',13)+(mon||'none'), pad('Wireless',13)+`${R.tx} Shure PSM 300 transmitter${R.tx===1?'':'s'}, ${wlN} bodypack${wlN===1?'':'s'}`, pad('House feed',13)+fohS, pad('Mix control',13)+mix[0].toUpperCase()+mix.slice(1), pad('Rack',13)+rackTxt,'',
+   'PERSONAL MIXES', pad('Mix',5)+pad('Player',16)+pad('Format',8)+'Connection', ...S.mixes.map((m,i)=>pad(two(i+1),5)+pad(m.w,16)+pad(m.st[0].toUpperCase()+m.st.slice(1),8)+m.rf[0].toUpperCase()+m.rf.slice(1)),'',
+   'INPUT PATCH', pad('Ch',4)+pad('Source',cw)+pad('Ch',4)+'Source', ...Array.from({length:half},(_,i)=>pad(two(i+1),4)+pad(p.ch[i],cw)+(p.ch[i+half]!==undefined?pad(two(i+half+1),4)+p.ch[i+half]:'')),'',
+   'GEAR (top to bottom as racked)', pad('Qty',5)+pad('Equipment',gw)+'Where', ...R.L.map(x=>pad(x.q,5)+pad(x.k==='cat6l'?'Cat6 shielded cable 50 ft':G[x.k][0],gw)+x.where+(x.note?NB+'('+x.note+')':'')),'',
+   'Rig data (for Claude): '+JSON.stringify({n:S.n,names:S.names,mixes:S.mixes,foh:S.foh,fohEx:S.fohEx,rack:S.rack,travel:S.travel,mixAt:S.mixAt,twin:S.twin,redundant:S.redundant===true,players:S.players,extra:S.extra||[]})].filter(l=>l!==null).join('\n'); }
 async function sendRig(btn){ const D=S.deal;
   if(!String(D.contact||'').trim()||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(D.email||'').trim())){ say('Please add your name and a valid email.'); return; }
   btn.disabled=true; btn.textContent='Sending…'; const desc=rigText();
