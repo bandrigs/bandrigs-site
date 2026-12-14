@@ -336,11 +336,11 @@ function rigText(){ const R=rig(), p=spec(), D=S.deal;
   const ex=exOf(p.ch).length, mix={rack:'each player from their phone',tech:'our tech at side stage',house:'the venue engineer'}[S.mixAt]||'-';
   const fohS={all:`all ${p.N} to the house`,some:`${p.N-ex} of ${p.N} to the house`+(ex?' (not '+exOf(p.ch).map(i=>p.ch[i]).join(', ')+')':''),rig:'mixed from the rig (L/R to the PA)',none:'none'}[S.foh];
   return [`${D.client||'-'} · needed by ${D.date||'-'}`+(S.travel?` · ${S.travel}`:'')+` · ${lay}`, D.notes?'Notes: '+D.notes:'',
-   'SUMMARY',`${p.N} inputs`,`${S.mixes.length} in-ear mixes, ${R.tx} PSM 300 transmitters`,`${R.racks.length} rack${R.racks.length>1?'s':''}`,`House: ${fohS}`,`Mixes run by ${mix}`,
-   'MIXES',...S.mixes.map((m,i)=>`${i+1}. ${m.w} (${m.st}, ${m.rf})`),
-   'CHANNELS',...p.ch.map((c,i)=>`${i+1}. ${c}`),
-   'GEAR',...R.L.map(x=>`${x.q}× ${x.k==='cat6l'?'Cat6 shielded cable 50 ft':G[x.k][0]}`),
-   'RACK',...R.racks.map(r=>`${r.name}: ${G[r.case][0]}, ${r.used}/${r.size} spaces, ~${r.lb} lb`),
+   'Summary:',`• ${p.N} inputs`,`• ${S.mixes.length} in-ear mixes, ${R.tx} PSM 300 transmitters`,`• ${R.racks.length} rack${R.racks.length>1?'s':''}`,`• House: ${fohS}`,`• Mixes run by ${mix}`,
+   'Mixes:',...S.mixes.map((m,i)=>`${i+1}. ${m.w} (${m.st}, ${m.rf})`),
+   'Channels:',...p.ch.map((c,i)=>`${i+1}. ${c}`),
+   'Gear:',...R.L.map(x=>`• ${x.q}× ${x.k==='cat6l'?'Cat6 shielded cable 50 ft':G[x.k][0]}`),
+   'Rack:',...R.racks.map(r=>`• ${r.name}: ${G[r.case][0]}, ${r.used}/${r.size} spaces, ~${r.lb} lb`),
    'Rig data (for Claude): '+JSON.stringify({n:S.n,names:S.names,mixes:S.mixes,foh:S.foh,fohEx:S.fohEx,rack:S.rack,travel:S.travel,mixAt:S.mixAt,twin:S.twin,redundant:S.redundant===true,players:S.players,extra:S.extra||[]})].filter(Boolean).join('\n'); }
 async function sendRig(btn){ const D=S.deal;
   if(!String(D.contact||'').trim()||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(D.email||'').trim())){ say('Please add your name and a valid email.'); return; }
