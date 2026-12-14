@@ -133,7 +133,7 @@ const G = { // catalog name, what it does, rack U, lb (from master catalog)
  s16:['Behringer S16','16-input stage box with 8 outputs',2,10.8,'s16'],
  s32:['Behringer S32','32-input stage box with 16 outputs',3,10.8,'s32'],
  dn4816:['Midas DN4816-O','16 analog outputs: extra in-ear feeds or the house split',1,4.4,'dn4816o'],
- psm:['Shure PSM 300 system (P3TR112GR)','Wireless in-ear system: transmitter, bodypack, SE112 earphones',0.5,2.5,'psm300'],
+ psm:['Shure PSM 300 P3TRA215CL (single)','1 transmitter (half rack) + 1 P3RA bodypack + SE215 earphones: one wireless mix',0.5,2.5,'psm300'],
  p3r:['Shure P3R bodypack (PSM 300)','Extra bodypack: two mono mixes share one transmitter (MixMode), so each player still gets a pack',0,0.22],
  se215:['Shure SE215 earphones','Earphones for each extra bodypack',0,0.1],
  p2:['Behringer Powerplay P2','Wired in-ear belt amp, no batteries',0,0.31],
@@ -162,12 +162,12 @@ const PR = {wing:[1799,'1722320000000121001'],dl8:[669,'1722320000000123001'],dl
  router:[50,'1722320000000243001'],play:[1199.99,'1722320000000127001'],drawer:[60,'1722320000000238010'],cat6:[30,'1722320000000247001'],cat6l:[50,'1722320000000247001'],
  grr6:[369.99,'1722320000000244001'],grr8:[489.99,'1722320000000117001'],grr10:[519.99,'1722320000000245001'],gt12:[699.99,'1722320000000119001'],shk8:[999.99,'1722320000000124010'],shk12:[1099.99,'1722320000000246001'],
  twin:[1539,'1722320000000234011'],pldmc:[354.40,'1722320000000255001'],hpext:[10.98,'1722320000000257001'],dmx:[20,'1722320000000258001'],parts:[125,'1722320000000126001'],labor:[125,'1722320000000127010']};
-G.twin=['Shure PSM 300 Twin Pack Pro (P3TRA215TWP)','One half-rack transmitter, 2 bodypacks, 2 sets of SE215 earphones: two mono mixes share it (MixMode)',0.5,5];
+G.twin=['Shure PSM 300 Twin Pack Pro (P3TRA215TWP)','1 transmitter (half rack) + 2 P3RA bodypacks + 2 SE215 earphones: two mono mixes share it (MixMode)',0.5,5];
 G.parts=['Cables, Cat6 snake, rack hardware and labels','Internal wiring, patch cables and labels',0,0];
 G.labor=['Build and service labor (per hour)','Build, wiring, programming and testing',0,0];
 const money = n => '$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
-function estLines(R){ const L = R.L.map(x=>({k:x.k,q:x.q,where:x.where})); L.push({k:'parts',q:1,where:'Build'}); L.push({k:'labor',q:+S.hours||0,where:'Build'});
-  return L.filter(x=>x.q>0).map(x=>({...x,name:G[x.k][0],desc:G[x.k][1],rate:PR[x.k][0],item_id:PR[x.k][1],amt:Math.round(PR[x.k][0]*x.q*100)/100})); }
+function estLines(R){ const L = R.L.map(x=>({k:x.k,q:x.q,where:x.where,note:x.note})); L.push({k:'parts',q:1,where:'Build'}); L.push({k:'labor',q:+S.hours||0,where:'Build'});
+  return L.filter(x=>x.q>0).map(x=>({...x,name:G[x.k][0],desc:G[x.k][1]+(x.note?'. '+x.note:''),rate:PR[x.k][0],item_id:PR[x.k][1],amt:Math.round(PR[x.k][0]*x.q*100)/100})); }
 
 function rig() { const p = spec(), M = S.mixes, wl = M.filter(m=>m.rf==='wireless');
   const st = wl.filter(m=>m.st==='stereo').length, mo = wl.filter(m=>m.st==='mono').length, tx = st + Math.ceil(mo/2), share = Math.floor(mo/2);
@@ -183,7 +183,12 @@ function rig() { const p = spec(), M = S.mixes, wl = M.filter(m=>m.rf==='wireles
   const comb = tx>8 ? 'comb8' : tx>6 ? 'comb8' : tx>4 ? 'comb6' : '';
   const notes = []; if (tx>8) notes.push(`${tx} transmitters is past one combiner: The Signature, custom RF plan.`); if (N>40) notes.push('Over 40 inputs: custom build.'); if (outsNeeded>8+boxOuts+16*dn) notes.push(`${outsNeeded} outputs needed: more than this rig has, custom build.`); if (tx===4) notes.push('Four transmitters: the RF Venue COMB4CPB is a strong add-on for crowded venues.');
   // units: [key, label, U, imgKey]
-  const psmU = []; for (let i=0;i<Math.ceil(tx/2);i++) psmU.push(['psm', `Shure PSM 300 P3T × ${Math.min(2,tx-i*2)}`, 1, 'psmpair', Math.min(2,tx-i*2)]);
+  // which mixes ride on which transmitter: mono pairs share one (Twin Pack, or single + extra pack); stereo and a leftover mono get their own
+  const monoW = wl.filter(m=>m.st==='mono').map(m=>m.w), stW = wl.filter(m=>m.st==='stereo').map(m=>m.w);
+  const pairs = []; for (let i=0;i+1<monoW.length;i+=2) pairs.push(monoW[i]+' + '+monoW[i+1]);
+  const solo = [...stW, ...(monoW.length%2?[monoW[monoW.length-1]]:[])];
+  const kinds = S.twin!==false ? [...pairs.map(()=>'Twin Pack'), ...solo.map(()=>'single')] : Array(tx).fill('single');
+  const psmU = []; for (let i=0;i<Math.ceil(tx/2);i++) { const k=kinds.slice(i*2,i*2+2); psmU.push(['psm', `Shure PSM 300 · ${k.length===2&&k[0]===k[1]?'2 '+k[0]+' transmitters':k.map(x=>x+' transmitter').join(' + ')}`, 1, 'psmpair', k.length]); }
   const U = k => [k, G[k][0], G[k][2], G[k][4]];
   let racks;
   const mixUnits = [U('pldmc'), ...psmU, ...(comb?[U(comb)]:[]), U('wing'), ...(tracks?[U('play')]:[])];
@@ -197,11 +202,11 @@ function rig() { const p = spec(), M = S.mixes, wl = M.filter(m=>m.rf==='wireles
     if (u>12) notes.push(`${r.name} needs ${u} spaces: split it into two racks.`);
     r.lb = Math.round(G[r.case][3] + r.units.reduce((a,x)=>a+(x[0]==='psm'?G.psm[3]*x[4]:G[x[0]][3]),0) + (r.rear?2:0)); }
   // product list
-  const R1 = two?'Rack 1':'Rack'; const L = []; const add = (k,q,where) => { if (q>0) L.push({k,q,where}); };
+  const R1 = two?'Rack 1':'Rack'; const L = []; const add = (k,q,where,note) => { if (q>0) L.push({k,q,where,note}); };
   add('wing',1,R1); if (box) add(box,1, drum ? 'On stage, at the drums' : two?'Rack 2':'Rack');
   add('dn4816',dn, two?'Rack 2':'Rack');
   // Twin Pack Pro = 1 half-rack transmitter + 2 bodypacks + 2 SE215s: one per pair of mono mixes. Stereo mixes and an odd mono mix get a single PSM 300.
-  if (S.twin!==false) { add('twin',share,R1); add('psm',tx-share,R1); } else { add('psm',tx,R1); add('p3r',share,'With players'); add('se215',share,'With players'); }
+  if (S.twin!==false) { add('twin',share,R1,'For: '+pairs.join('; ')); add('psm',tx-share,R1,'For: '+solo.join('; ')); } else { add('psm',tx,R1,'For: '+[...pairs,...solo].join('; ')); add('p3r',share,'With players'); add('se215',share,'With players'); }
   add('hpext',wired,'With players');
   if (comb) add(comb,1,R1);
   if (tracks) add('play',1,R1);
@@ -225,7 +230,7 @@ function rigHTML() { const R = rig();
   const stage = (R.box==='dl8' || S.rack==='drum') ? `<figure class="rack onstage"><figcaption><b>On stage</b><span>${R.box==='dl8'?'Midas DL8':esc(G[R.box][0])} by the ${S.rack==='drum'?'drum riser':'performer'}</span></figcaption><img src="${R.box==='dl8'?P.dl8:P[G[R.box][4]]}" alt="${R.box} stage box" style="width:100%;border-radius:6px"></figure>` : '';
   return `<div class="racks2">${R.racks.map(rackHTML).join('')}${stage}</div>
   ${R.notes.length?`<div class="card">${R.notes.map(n=>`<p class="warn" style="margin:2px 0">${esc(n)}</p>`).join('')}</div>`:''}
-  <div class="card"><h3>${CLIENT?'Equipment list':'Product list and estimate'}</h3>${!CLIENT&&R.tx>1?`<div class="chips" style="margin-bottom:10px">${chip(S.twin!==false,'data-twin="1"','Pairs as Twin Pack Pro','2 systems + SE215s, $1,539')}${chip(S.twin===false,'data-twin="0"','Single PSM 300 systems','$989 each')}</div>`:''}${plTable(R,!CLIENT)}
+  <div class="card"><h3>${CLIENT?'Equipment list':'Product list and estimate'}</h3>${!CLIENT&&R.tx>1?`<div class="chips" style="margin-bottom:10px">${chip(S.twin!==false,'data-twin="1"','Twin Pack Pro for mono pairs','1 transmitter + 2 packs, $1,539')}${chip(S.twin===false,'data-twin="0"','Single P3TRA215CL systems','1 transmitter + 1 pack, $989, extra packs added')}</div>`:''}${plTable(R,!CLIENT)}
   <p class="hint">${CLIENT?'Ken checks every part with you on a call and sends your quote with the full price.':'Street prices from the master catalog. Each line becomes its own line on the Zoho Books estimate. Change the build hours here; adjust prices on the estimate.'}</p></div>`; }
 function plTable(R,live){ const E=estLines(R), tot=E.reduce((a,x)=>a+x.amt,0);
   return `<table class="pl"><tr class="hd"><th>Qty</th><th>Product</th><th>Where</th>${live?'<th class="n">Unit</th><th class="n">Amount</th>':''}</tr>${E.filter(x=>live||x.k!=='labor').map(x=>`<tr><td><b>${x.k==='labor'&&live?`<input class="hrs" type="number" min="0" step="0.5" value="${x.q}" data-hours aria-label="Build hours">`:x.q}</b></td><td><b>${esc(x.k==='cat6l'?'Cat6 shielded cable 50 ft':x.name)}</b><small>${esc(x.desc)}</small></td><td>${esc(x.where)}</td>${live?`<td class="n">${money(x.rate)}</td><td class="n">${money(x.amt)}</td>`:''}</tr>`).join('')}${live?`<tr class="tot"><td></td><td>Estimate total (before shipping and tax)</td><td></td><td></td><td class="n">${money(tot)}</td></tr>`:''}</table>`; }
@@ -339,7 +344,7 @@ function rigText(){ const R=rig(), p=spec(), D=S.deal;
    'Summary:',`• ${p.N} inputs`,`• ${S.mixes.length} in-ear mixes, ${R.tx} PSM 300 transmitters`,`• ${R.racks.length} rack${R.racks.length>1?'s':''}`,`• House: ${fohS}`,`• Mixes run by ${mix}`,
    'Mixes:',...S.mixes.map((m,i)=>`${i+1}. ${m.w} (${m.st}, ${m.rf})`),
    'Channels:',...p.ch.map((c,i)=>`${i+1}. ${c}`),
-   'Gear:',...R.L.map(x=>`• ${x.q}× ${x.k==='cat6l'?'Cat6 shielded cable 50 ft':G[x.k][0]}`),
+   'Gear:',...R.L.map(x=>`• ${x.q}× ${x.k==='cat6l'?'Cat6 shielded cable 50 ft':G[x.k][0]}${x.note?' ('+x.note+')':''}`),
    'Rack:',...R.racks.map(r=>`• ${r.name}: ${G[r.case][0]}, ${r.used}/${r.size} spaces, ~${r.lb} lb`),
    'Rig data (for Claude): '+JSON.stringify({n:S.n,names:S.names,mixes:S.mixes,foh:S.foh,fohEx:S.fohEx,rack:S.rack,travel:S.travel,mixAt:S.mixAt,twin:S.twin,redundant:S.redundant===true,players:S.players,extra:S.extra||[]})].filter(Boolean).join('\n'); }
 async function sendRig(btn){ const D=S.deal;
