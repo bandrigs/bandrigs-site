@@ -40,6 +40,7 @@ td input{width:100%;background:var(--bg);border:1px solid var(--line);border-rad
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .seg button{min-height:40px;padding:0 10px;border:0;background:var(--bg);color:var(--mut);cursor:pointer;font-size:14px}
 .seg button.on{background:var(--blue);color:#0d0e10;font-weight:600}
+.todo{background:var(--s2);border-left:3px solid var(--blue);border-radius:8px;padding:10px 14px;margin-bottom:16px;font-size:15px;line-height:1.5}.todo b{color:var(--blue)}
 .nav{display:flex;justify-content:space-between;margin-top:18px;gap:10px}
 .nav button{min-height:48px;padding:0 22px;border-radius:8px;border:1px solid var(--line);background:var(--s2);cursor:pointer;font-weight:600}
 .nav .reset{background:none;border-color:transparent;color:var(--mut);font-weight:400;text-decoration:underline;padding:0 10px}
@@ -302,6 +303,13 @@ function render(){ syncMixes(); prog(); const p=spec(); let h='';
   <div class="acts"><button class="go" data-pdf>Download rig PDF</button><button data-save>Save rig</button>${saved.length?`<select data-open aria-label="Open a saved rig"><option value="">Open a saved rig…</option>${saved.map(r=>`<option value="${esc(r.id)}">${esc(r.deal&&r.deal.client||'Untitled')} · ${new Date(r._saved).toLocaleDateString()}</option>`).join('')}</select>`:''}<span id="say" role="status"></span></div>
   ${rigHTML()}`; }
  }
+
+ if (CLIENT) { const TODO=['Tap + and − to count every mic, instrument and playback channel. Use “+ Add” for each guitar, bass or keys player.',
+   'Check the list of people who get their own mix. Pick Stereo or Mono and Wireless or Wired for each, and add or remove rows.',
+   'Pick how the house PA gets your sound. If you send all but a few channels, tap the ones that stay off the house.',
+   'Choose how the rig sits on stage and how it travels.',
+   'Look over your rig, add your name and email, and tap Send my rig. Download the PDF to keep a copy.'];
+  h=`<div class="todo">${S.step===0?`<b>How it works.</b> Five quick steps, about 5 minutes: channels, in-ear mixes, front of house, racks, then send it to us. Not sure about something? Leave the default and Ken will sort it out with you on the call.<br>`:''}<b>Step ${S.step+1} of 5:</b> ${TODO[S.step]}</div>`+h; }
  h+=`<div class="nav"><button data-back ${S.step===0?'style="visibility:hidden"':''}>Back</button><button class="reset" data-reset>Start over</button>${S.step<4?`<button class="go" data-next>Next: ${STEPS[S.step+1]}</button>`:'<span></span>'}</div>`;
  $('#step').innerHTML=`<div class="step">${h}</div>`; $('#spec').innerHTML=specHTML(p,false); }
 function specHTML(p,full){ const lay={one:'One rack',split:'A rack on each side',drum:'Rack + stage box at the drums',unsure:'Layout to decide on the call'}[S.rack];
