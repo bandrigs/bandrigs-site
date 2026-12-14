@@ -92,7 +92,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 // sources: key, label, hint, channel names per unit (function of index)
 const SRC = [
  ['Drums',[['kick','Kick','Kick in, + kick out if 2',i=>[i===0?'Kick in':i===1?'Kick out':'Kick '+(i+1)]],['snare','Snare','Top, + bottom if 2',i=>[i===0?'Snare top':i===1?'Snare bottom':'Snare '+(i+1)]],['toms','Toms','',i=>['Tom '+(i+1)]],['hat','Hi-hat','',i=>['Hi-hat'+(i?' '+(i+1):'')]],['oh','Overheads','',i=>['OH '+(i+1)]],['edrum','Electronic kit','',i=>['E-kit '+(i+1)]]]],
- ['Bass and guitars',[['bass','Bass','DI, + amp mic if 2',i=>[i===0?'Bass DI':i===1?'Bass mic':'Bass '+(i+1)]],['egtr','Electric guitar','amp mic or modeler',i=>['Gtr '+(i+1)]],['agtr','Acoustic guitar','DI',i=>['Acoustic '+(i+1)]]]],
+ ['Bass and guitars',[['bass','Bass','DI or amp mic (one channel)',i=>['Bass'+(i?' '+(i+1):'')]],['egtr','Electric guitar','amp mic or modeler',i=>['Gtr '+(i+1)]],['agtr','Acoustic guitar','DI',i=>['Acoustic '+(i+1)]]]],
  ['Keys and playback',[['keys','Keyboard','',i=>['Keys '+(i+1)]],['tracks','Backing tracks','',i=>['Tracks '+(i+1)]],['click','Click / cues','to in-ears only',i=>['Click'+(i?' '+(i+1):'')]]]],
  ['Vocals and other',[['lvox','Lead vocal','',i=>['Lead vox'+(i?' '+(i+1):'')]],['bvox','Backing vocal','',i=>['BV '+(i+1)]],['horn','Horn','sax, trumpet, trombone',i=>['Horn '+(i+1)]],['other','Other input','fiddle, percussion, talkback',i=>['Input '+(i+1)]]]]
 ];
