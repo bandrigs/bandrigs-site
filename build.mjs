@@ -33,8 +33,8 @@ const org = {
 const GA_ID = 'G-QB3NVGBJ0Y';
 // Meta (Facebook/Instagram) pixel. Same rule: live domain only. /thanks/ records a Lead.
 const META_PIXEL = '1512121330810481';
-const metaPixel = path => !META_PIXEL ? '' : `<script>(function(){var h=location.hostname;if(h!=='bandrigs.com'&&h!=='www.bandrigs.com')return;!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${META_PIXEL}');fbq('track','PageView');${path === '/thanks/' ? "fbq('track','Lead');" : ''}${path === '/guide/thanks/' ? "fbq('track','CompleteRegistration',{content_name:'Ideal BandRig guide'});" : ''}})();</script>`;
-const gtag = path => `<script>(function(){var h=location.hostname;if(h!=='bandrigs.com'&&h!=='www.bandrigs.com')return;var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=${GA_ID}';document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config','${GA_ID}');${path === '/thanks/' ? "gtag('event','generate_lead',{form:'rig_plan'});" : ''}${path === '/guide/thanks/' ? "gtag('event','guide_download',{form:'free_guide'});" : ''}})();</script>`;
+const metaPixel = path => !META_PIXEL ? '' : `<script>(function(){var h=location.hostname;if(h!=='bandrigs.com'&&h!=='www.bandrigs.com')return;!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${META_PIXEL}');fbq('track','PageView');${path === '/thanks/' ? "fbq('track','Lead');" : ''}${path === '/guide/thanks/' ? "fbq('track','CompleteRegistration',{content_name:'Ideal BandRig guide'});" : ''}${path === '/churches/guide/thanks/' ? "fbq('track','CompleteRegistration',{content_name:'Ideal Worship Rig guide'});" : ''}})();</script>`;
+const gtag = path => `<script>(function(){var h=location.hostname;if(h!=='bandrigs.com'&&h!=='www.bandrigs.com')return;var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=${GA_ID}';document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config','${GA_ID}');${path === '/thanks/' ? "gtag('event','generate_lead',{form:'rig_plan'});" : ''}${path === '/guide/thanks/' ? "gtag('event','guide_download',{form:'free_guide'});" : ''}${path === '/churches/guide/thanks/' ? "gtag('event','guide_download',{form:'church_guide'});" : ''}})();</script>`;
 
 function layout({ path, title, description, body, schema = [], image = '/assets/og.jpg', scripts = true, noindex = false }) {
   const url = SITE + path;
@@ -275,6 +275,12 @@ page('/churches/', {
 <li>Labeled cables and a setup guide any volunteer can follow</li>
 </ul></div></section>
 
+<section class="section tight" aria-labelledby="church-guide-title"><div class="wrap church-guide">
+<a class="church-guide-cover" href="/churches/guide/" tabindex="-1" aria-hidden="true"><img src="/assets/church-guide-cover.webp" alt="" width="720" height="932" loading="lazy"></a>
+<div><p class="label">Free church guide · 13-page PDF</p><h2 id="church-guide-title">The Ideal Worship Rig</h2><p class="muted">Everything we’d tell a worship team before they buy: what goes in the rack, how to size it for your team, a portable-church setup walkthrough, a Sunday checklist for volunteers and a planning worksheet.</p>
+<div class="actions"><a class="btn btn-primary" href="/churches/guide/">Get the free guide ${arrow}</a></div></div>
+</div></section>
+
 <section class="section tight" aria-labelledby="sunday-title"><div class="wrap">
 <div class="section-head"><h2 id="sunday-title">Sunday morning, two ways.</h2><p class="muted">The same service, with a stage full of wedges or with every player on in-ears from one rack.</p></div>
 <div class="compare" role="table" aria-label="Sunday setup with wedges compared with a BandRigs in-ear rig">
@@ -443,6 +449,17 @@ page('/privacy/', {
 
 // Free guide lead magnet: email-gated PDF. Form posts to the Zoho web form "Free guide download"
 // (tag Free Guide); the CRM workflow "Send free guide to guide leads" emails the PDF link from sales@.
+const guideForm = (kind = '') => `<form class="form guide-form" id="guide-form"${kind ? ` data-guide="${kind}"` : ''} novalidate>
+<p class="label">Get the ${kind === 'church' ? 'church guide' : 'guide'} by email</p>
+<div class="form-grid">
+<label class="field"><span>First name <i aria-hidden="true">*</i></span><input name="first" autocomplete="given-name" required aria-required="true"></label>
+<label class="field"><span>Last name</span><input name="last" autocomplete="family-name"></label>
+<label class="field"><span>Email <i aria-hidden="true">*</i></span><input name="email" type="email" autocomplete="email" required aria-required="true"></label>
+<label class="field"><span>Phone</span><input name="phone" type="tel" autocomplete="tel"></label>
+</div>
+<p class="error" id="guide-error" role="alert" hidden></p>
+<div class="form-submit"><button class="btn btn-primary" type="submit">Email me the guide ${arrow}</button><p class="small muted">Free. We’ll email you the download link. No spam.</p></div>
+</form>`;
 const guideBenefits = [
   ['Know exactly what goes in a pro in-ear rig', 'Every piece, what it does and what to look for, from the mixer to the antennas.'],
   ['Set up in minutes, not hours', 'Our show-day tips and a load-in checklist that gets you from rolled in to line check fast.'],
@@ -458,26 +475,46 @@ page('/guide/', {
 <div class="guide-copy"><p class="label">Free guide · 10-page PDF</p><h1>The Ideal BandRig</h1>
 <p class="lead">What goes in a great in-ear monitor and live mixing rack, why each piece is there, and how to size one for your act.</p>
 <ol class="guide-benefits">${guideBenefits.map(([t, d]) => `<li><strong>${t}</strong><span class="small muted">${d}</span></li>`).join('')}</ol>
-<form class="form guide-form" id="guide-form" novalidate>
-<p class="label">Get the guide by email</p>
-<div class="form-grid">
-<label class="field"><span>First name <i aria-hidden="true">*</i></span><input name="first" autocomplete="given-name" required aria-required="true"></label>
-<label class="field"><span>Last name</span><input name="last" autocomplete="family-name"></label>
-<label class="field"><span>Email <i aria-hidden="true">*</i></span><input name="email" type="email" autocomplete="email" required aria-required="true"></label>
-<label class="field"><span>Phone</span><input name="phone" type="tel" autocomplete="tel"></label>
-</div>
-<p class="error" id="guide-error" role="alert" hidden></p>
-<div class="form-submit"><button class="btn btn-primary" type="submit">Email me the guide ${arrow}</button><p class="small muted">Free. We’ll email you the download link. No spam.</p></div>
-</form></div></div></section>
+${guideForm()}</div></div></section>
 <section class="section tight"><div class="wrap"><div class="section-head"><p class="label">What’s inside</p><h2>A field guide, not a sales pitch.</h2></div>
 <div class="guide-pages">
 <figure><img src="/assets/guide-anatomy.webp" alt="Guide page: how the pieces of an in-ear rig connect" loading="lazy" width="480" height="621"><figcaption class="label">How the pieces connect</figcaption></figure>
 <figure><img src="/assets/guide-sizing.webp" alt="Guide page: pick the rig that fits your act" loading="lazy" width="480" height="621"><figcaption class="label">Sizing for your lineup</figcaption></figure>
 <figure><img src="/assets/guide-showday.webp" alt="Guide page: show-day setup tips and load-in checklist" loading="lazy" width="480" height="621"><figcaption class="label">Show-day tips &amp; checklist</figcaption></figure>
-</div></div></section>`,
+</div>
+<p class="guide-alt muted">Leading a worship team? <a href="/churches/guide/">Get the church edition, The Ideal Worship Rig ${arrow}</a></p></div></section>`,
 });
 page('/guide/thanks/', { title: 'Check your email | BandRigs', description: 'Your free guide is on its way.', noindex: true,
   body: `<section class="page-head thanks"><div class="wrap"><div class="form sent"><p class="label ok">On its way</p><h1 data-guide-thanks>Check your email.</h1><p class="lead">Your copy of The Ideal BandRig is on its way from sales@bandrigs.com. It usually arrives within a minute or two.</p><p class="muted">Don’t see it? Check your spam or promotions folder, or call <a href="tel:${TEL}" style="white-space:nowrap">${PHONE}</a>.</p><div class="actions"><a class="btn btn-primary" href="/#finder">Find your rig ${arrow}</a><a class="btn btn-secondary" href="/systems/">Browse rigs &amp; pricing</a></div></div></div></section>` });
+
+// Church edition of the guide: "The Ideal Worship Rig". Form posts to the Zoho web form "Church guide download"
+// (tag Church Guide); the CRM workflow "Send church guide to church guide leads" emails the PDF link from sales@.
+const churchGuideBenefits = [
+  ['See what goes in a worship team’s in-ear rig', 'Every piece, what it does and what to look for, with a diagram of how it all connects.'],
+  ['Get Sunday setup down to minutes', 'A portable-church setup and teardown walkthrough and a Sunday checklist your volunteers can follow.'],
+  ['Size a rig for your team and your room', 'Worship leaders and duos, full worship bands, portable churches and large teams.'],
+  ['Avoid six common church rig mistakes', 'What we learned planting three churches, plus a worksheet to fill in with your worship leader and sound team.'],
+];
+page('/churches/guide/', {
+  title: 'Free Church Guide: The Ideal Worship Rig | In-Ear Monitors for Worship Teams | BandRigs',
+  description: 'Free 13-page PDF for worship teams and portable churches: what goes in an in-ear monitor rig, how to size one for your team, a volunteer setup checklist and a planning worksheet.',
+  image: '/churches/guide/guide-email.jpg',
+  schema: [crumbs([['Home', '/'], ['Churches', '/churches/'], ['Free church guide', '/churches/guide/']])],
+  body: `<section class="page-head guide-head"><div class="wrap guide-grid">
+<div class="guide-cover"><img src="/assets/church-guide-cover.webp" alt="Cover of The Ideal Worship Rig, a free guide to in-ear monitor rigs for worship teams" width="720" height="932"></div>
+<div class="guide-copy"><nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/churches/">Churches</a> / <span>Free guide</span></nav><p class="label">Free church guide · 13-page PDF</p><h1>The Ideal Worship Rig</h1>
+<p class="lead">What goes in an in-ear monitor rig for a worship team, why each piece is there, and how to size one your volunteers can set up every Sunday.</p>
+<ol class="guide-benefits">${churchGuideBenefits.map(([t, d]) => `<li><strong>${t}</strong><span class="small muted">${d}</span></li>`).join('')}</ol>
+${guideForm('church')}</div></div></section>
+<section class="section tight"><div class="wrap"><div class="section-head"><p class="label">What’s inside</p><h2>Written for the people who set up on Sunday.</h2></div>
+<div class="guide-pages">
+<figure><img src="/assets/church-guide-anatomy.webp" alt="Guide page: how the pieces of a worship in-ear rig connect" loading="lazy" width="480" height="621"><figcaption class="label">How the pieces connect</figcaption></figure>
+<figure><img src="/assets/church-guide-sizing.webp" alt="Guide page: pick the rig that fits your worship team" loading="lazy" width="480" height="621"><figcaption class="label">Sizing for your team</figcaption></figure>
+<figure><img src="/assets/church-guide-portable.webp" alt="Guide page: set up and torn down every week, a portable church walkthrough" loading="lazy" width="480" height="621"><figcaption class="label">Portable church walkthrough</figcaption></figure>
+</div></div></section>`,
+});
+page('/churches/guide/thanks/', { title: 'Check your email | BandRigs', description: 'Your free church guide is on its way.', noindex: true,
+  body: `<section class="page-head thanks"><div class="wrap"><div class="form sent"><p class="label ok">On its way</p><h1 data-guide-thanks>Check your email.</h1><p class="lead">Your copy of The Ideal Worship Rig is on its way from sales@bandrigs.com. It usually arrives within a minute or two.</p><p class="muted">Don’t see it? Check your spam or promotions folder, or call <a href="tel:${TEL}" style="white-space:nowrap">${PHONE}</a>.</p><div class="actions"><a class="btn btn-primary" href="/plan/?system=band&amp;team=church">Plan a church rig ${arrow}</a><a class="btn btn-secondary" href="/churches/">Back to churches</a></div></div></div></section>` });
 
 // Confirmation page after the Plan my rig form sends (not indexed, not in the sitemap)
 page('/thanks/', { title: 'Thanks, we got it | BandRigs', description: 'Your rig details were sent to BandRigs.', noindex: true,

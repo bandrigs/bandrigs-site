@@ -197,7 +197,11 @@ if (form) {
 // ---------- Free guide form -> Zoho CRM (Leads web form "Free guide download", tag Free Guide) ----------
 // The CRM workflow "Send free guide to guide leads" emails the PDF link from sales@bandrigs.com.
 const GUIDE = { xnQsjsdp: 'bf017a38d6f28a950a146e28f66de08ebc7368059021eaeeae7eb0c9b636c0fa', xmIwtLD: 'b94439dbd0f01f349d32040fc308245e1d35da7edd2b45e07d271772808c7785ee7b935d34c734f69861a45a8243de03' };
+// Church edition (The Ideal Worship Rig): Zoho web form "Church guide download" (tag Church Guide)
+const CHURCH_GUIDE = { xnQsjsdp: 'e637a97a0de10f4442eb8c5b66236696461c6c38893cd645ce698846dc54e77c', xmIwtLD: '05c26e3d0666a02b7bd13284b0e1554a16a1daae49f306d12af1d8638db5557fde95a09667900687250a1024284d09cc' };
 const gform = document.querySelector('#guide-form');
+const church = gform && gform.dataset.guide === 'church';
+const GK = church ? CHURCH_GUIDE : GUIDE;
 if (gform) {
   gform.addEventListener('submit', async e => {
     e.preventDefault();
@@ -208,18 +212,18 @@ if (gform) {
     if (bad) { err.textContent = bad === 'first' ? 'Please add your first name.' : 'Please add a valid email address so we can send the guide.'; err.hidden = false; gform.elements[bad].setAttribute('aria-invalid', 'true'); gform.elements[bad].focus(); return; }
     err.hidden = true;
     const first = properName(d.first), last = d.last.trim() ? properName(d.last) : '-';
-    const desc = ['Free guide download: The Ideal BandRig', 'Source: ' + leadSource.ch + (leadSource.detail ? ' (' + leadSource.detail + ')' : '') + ', landed on ' + leadSource.land + ' ' + leadSource.at, 'Page: ' + location.href].join('\n');
+    const desc = [church ? 'Free church guide download: The Ideal Worship Rig' : 'Free guide download: The Ideal BandRig', 'Source: ' + leadSource.ch + (leadSource.detail ? ' (' + leadSource.detail + ')' : '') + ', landed on ' + leadSource.land + ' ' + leadSource.at, 'Page: ' + location.href].join('\n');
     const btn = gform.querySelector('button[type=submit]'); btn.disabled = true; btn.textContent = 'Sending…';
     try {
       const fd = new FormData();
-      [['xnQsjsdp', GUIDE.xnQsjsdp], ['zc_gad', ''], ['xmIwtLD', GUIDE.xmIwtLD], ['actionType', ZOHO.actionType], ['returnURL', 'null'], ['aG9uZXlwb3Q', ''],
+      [['xnQsjsdp', GK.xnQsjsdp], ['zc_gad', ''], ['xmIwtLD', GK.xmIwtLD], ['actionType', ZOHO.actionType], ['returnURL', 'null'], ['aG9uZXlwb3Q', ''],
         ['Company', (first + ' ' + (last === '-' ? '' : last)).trim().slice(0, 200)], ['First Name', first.slice(0, 40)], ['Last Name', last.slice(0, 80)], ['Email', d.email.trim().slice(0, 100)], ['Phone', usPhone(d.phone || '').slice(0, 30)],
         ['Lead Source', ZOHO.source[leadSource.ch] || leadSource.ch], ['Description', desc]].forEach(([k, v]) => fd.append(k, v));
       const res = await fetch(ZOHO.url, { method: 'POST', body: fd, cache: 'no-cache' });
       const out = (res.headers.get('Content-Type') || '').includes('application/json') ? await res.json() : null;
       if (!res.ok || (out && out.actionsubmit === 'error_msg')) throw new Error('zoho');
       try { sessionStorage.setItem('br_first', first.split(' ')[0]); } catch {}
-      location.href = '/guide/thanks/';
+      location.href = church ? '/churches/guide/thanks/' : '/guide/thanks/';
     } catch {
       err.innerHTML = 'Something went wrong sending the form. Email <a href="mailto:sales@bandrigs.com?subject=Free%20guide">sales@bandrigs.com</a> and we’ll send the guide right over.'; err.hidden = false;
       btn.disabled = false; btn.innerHTML = 'Email me the guide ' + arrow;

@@ -350,3 +350,9 @@ p.rig-sub{margin:0 0 var(--s4)}
 .guide-pages figure{margin:0}.guide-pages img{width:100%;border-radius:var(--r);border:1px solid var(--line)}
 @media (max-width:960px){.guide-grid{grid-template-columns:1fr;gap:var(--s6)}.guide-cover{position:static;max-width:360px}}
 @media (max-width:720px){.guide-cover{max-width:220px}.guide-pages{grid-template-columns:1fr 1fr}.guide-pages figure:last-child{display:none}}
+/* Church guide offer (/churches/) */
+.church-guide{display:grid;grid-template-columns:200px 1fr;gap:var(--s7);align-items:center;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);padding:var(--s6)}
+.church-guide-cover img{width:100%;border-radius:var(--r);border:1px solid var(--line);box-shadow:0 18px 44px rgba(0,0,0,.5)}
+.church-guide h2{margin:0 0 var(--s3)}.church-guide p.muted{max-width:56ch}.church-guide .actions{margin-top:var(--s5)}
+.guide-alt{margin-top:var(--s6)}
+@media (max-width:720px){.church-guide{grid-template-columns:96px 1fr;gap:var(--s4);padding:var(--s5);align-items:start}}
