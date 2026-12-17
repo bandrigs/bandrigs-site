@@ -351,8 +351,8 @@ page('/plan/', {
 const HELCIM_PAY_URL = 'https://bandrigs.myhelcim.com/hosted/?token=c464d05109ce78075f0cdd';
 const PAY_V = ver('payment.js');
 const payMethods = [
-  ['Bank transfer (ACH)', '3% off', 'Pay from your checking account and take 3% off the invoice amount. Clears in about 3 to 5 business days.'],
-  ['Credit or debit card', '', 'Pay the invoice amount. Visa, Mastercard, Amex and Discover.'],
+  ['Bank transfer (ACH)', 'Save 3%', 'Pay from your checking account and skip the 3% card processing fee. Enter the bank amount shown in your invoice notes. Clears in about 3 to 5 business days.'],
+  ['Credit or debit card', '', 'Pay the invoice total, which includes a 3% card processing fee. Visa, Mastercard, Amex and Discover.'],
 ];
 const paySteps = [
   ['You approve the quote', '50% deposit. We order your gear as soon as it clears.'],
@@ -397,7 +397,7 @@ page('/payment/', {
 // 404
 const legal = (h1, updated, sections) => `<section class="page-head"><div class="wrap"><h1>${h1}</h1><p class="small muted">Last updated ${updated}</p></div></section>
 <section class="section tight"><div class="wrap legal">${sections.map(([h, body]) => `<h2>${h}</h2>${body}`).join('\n')}</div></section>`;
-const UPDATED = 'November 30, 2026';
+const UPDATED = 'December 16, 2026';
 
 page('/terms/', {
   title: 'Terms of Service | BandRigs',
@@ -413,8 +413,8 @@ page('/terms/', {
 <tr><td>Service &amp; support plan</td><td colspan="2">$75 a month billed monthly, or $50 a month billed once a year in advance.</td></tr>
 </tbody></table>
 <p>Shipping and insurance are added to the final invoice. Invoices are due when issued. A rig ships only after it is paid in full.</p>
-<p><strong>Ways to pay.</strong> Quotes and invoices show the card price. Pay by bank transfer (ACH) and take 3% off that amount. Card payments (credit or debit) are charged the invoice amount, with no added fee.</p>
-<p><strong>Sales tax.</strong> Orders delivered in Texas include 8.25% Texas sales tax. Rigs shipped outside Texas are not charged Texas sales tax. Any tax owed in your own state is your responsibility.</p>`],
+<p><strong>Ways to pay.</strong> Quotes and invoices include a 3% card processing fee as its own line, and the total is the card price. Pay by bank transfer (ACH) and save 3%: the fee comes off, and the notes on your quote or invoice show the exact bank amount.</p>
+<p><strong>Sales tax.</strong> Orders delivered in Texas include 6.75% Texas sales tax. Rigs shipped outside Texas are not charged Texas sales tax. Any tax owed in your own state is your responsibility.</p>`],
     ['Gear you supply', `<p>If you buy your own gear, have it drop shipped to us. You are responsible for buying the right items on the equipment list and for any manufacturer warranty claims. We inspect everything when it arrives and tell you right away if something is damaged, missing or wrong. Extra time caused by wrong or faulty parts is billed at $125/hr.</p>`],
     ['Changes to a build', `<p>If you change the design after gear is ordered, we send an updated quote. Extra gear and time are added to your balance. Items already opened or configured may not be returnable.</p>`],
     ['Cancellations and refunds', `<p>If you cancel before we order gear, we refund your deposit in full. After gear is ordered, we refund your deposit minus any supplier restocking fees, return shipping and build time already completed. Custom parts, such as a backlit name panel, are not refundable once made. The monthly support plan can be cancelled at any time and stops at the end of the paid month. The annual plan is not refundable, and your support continues to the end of the year you paid for.</p>`],
