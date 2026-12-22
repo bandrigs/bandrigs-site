@@ -1,3 +1,8 @@
 /rig-builder/*
   X-Robots-Tag: noindex, nofollow, noarchive
   Cache-Control: no-cache
+/ken/*.vcf
+  Content-Type: text/vcard; charset=utf-8
+  Content-Disposition: attachment; filename="Ken-Hoelscher-BANDRIGS.vcf"
+/ken/*
+  X-Robots-Tag: noindex
