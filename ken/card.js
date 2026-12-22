@@ -56,7 +56,7 @@
       document.querySelector('[data-done]').hidden = false;
     } catch {
       err.innerHTML = 'That didn’t go through. Text me at <a href="sms:+18582323544">(858) 232-3544</a> instead.'; err.hidden = false;
-      btn.disabled = false; btn.textContent = 'Send me my info';
+      btn.disabled = false; btn.textContent = 'Send to Ken';
     }
   });
 })();
