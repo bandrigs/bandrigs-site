@@ -458,6 +458,8 @@ const guideForm = (kind = '') => `<form class="form guide-form" id="guide-form"$
 <label class="field"><span>Last name</span><input name="last" autocomplete="family-name"></label>
 <label class="field"><span>Email <i aria-hidden="true">*</i></span><input name="email" type="email" autocomplete="email" required aria-required="true"></label>
 <label class="field"><span>Mobile (optional)</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel"></label>
+<label class="field"><span>${kind === 'church' ? 'How many on your worship team?' : 'Who is the rig for?'} <i aria-hidden="true">*</i></span><select name="who" required aria-required="true"><option value="">Choose one</option>${(kind === 'church' ? ['1–3 people', '4–6 people', '7 or more', 'I run sound / tech'] : ['Solo or duo act', 'My band (3–6)', 'Band of 7 or more', 'Church or worship team', 'I run sound / production', 'Just learning']).map(o => `<option>${o}</option>`).join('')}</select></label>
+<label class="field"><span>When do you need a rig? <i aria-hidden="true">*</i></span><select name="when" required aria-required="true"><option value="">Choose one</option>${timingOpts.map(o => `<option>${o}</option>`).join('')}</select></label>
 </div>
 <label class="consent"><input type="checkbox" name="sms" value="yes"><span>Text me one quick question so Ken can point me to the right rig. Msg &amp; data rates may apply. Reply STOP to opt out. See our <a href="/privacy/">Privacy Policy</a>.</span></label>
 <p class="error" id="guide-error" role="alert" hidden></p>

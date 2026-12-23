@@ -207,12 +207,12 @@ if (gform) {
     e.preventDefault();
     const d = Object.fromEntries(new FormData(gform));
     const err = document.querySelector('#guide-error');
-    const bad = !d.first.trim() ? 'first' : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email.trim()) ? 'email' : '';
+    const bad = !d.first.trim() ? 'first' : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email.trim()) ? 'email' : (gform.elements.who && !d.who) ? 'who' : (gform.elements.when && !d.when) ? 'when' : '';
     gform.querySelectorAll('[aria-invalid]').forEach(x => x.removeAttribute('aria-invalid'));
-    if (bad) { err.textContent = bad === 'first' ? 'Please add your first name.' : 'Please add a valid email address so we can send the guide.'; err.hidden = false; gform.elements[bad].setAttribute('aria-invalid', 'true'); gform.elements[bad].focus(); return; }
+    if (bad) { err.textContent = bad === 'first' ? 'Please add your first name.' : bad === 'email' ? 'Please add a valid email address so we can send the guide.' : bad === 'who' ? (church ? 'Please pick your worship team size.' : 'Please pick who the rig is for.') : 'Please pick when you need a rig.'; err.hidden = false; gform.elements[bad].setAttribute('aria-invalid', 'true'); gform.elements[bad].focus(); return; }
     err.hidden = true;
     const first = properName(d.first), last = d.last.trim() ? properName(d.last) : '-';
-    const desc = [church ? 'Free church guide download: The Ideal Worship Rig' : 'Free guide download: The Ideal BandRig', 'Source: ' + leadSource.ch + (leadSource.detail ? ' (' + leadSource.detail + ')' : '') + ', landed on ' + leadSource.land + ' ' + leadSource.at, 'SMS consent: ' + (d.sms === 'yes' && String(d.phone || '').replace(/\D/g, '').length >= 10 ? 'Yes, opted in ' + new Date().toISOString() : 'No'), 'Page: ' + location.href].join('\n');
+    const desc = [church ? 'Free church guide download: The Ideal Worship Rig' : 'Free guide download: The Ideal BandRig', (church ? 'Worship team: ' : 'Rig for: ') + (d.who || '-'), 'When needed: ' + (d.when || '-'), 'Source: ' + leadSource.ch + (leadSource.detail ? ' (' + leadSource.detail + ')' : '') + ', landed on ' + leadSource.land + ' ' + leadSource.at, 'SMS consent: ' + (d.sms === 'yes' && String(d.phone || '').replace(/\D/g, '').length >= 10 ? 'Yes, opted in ' + new Date().toISOString() : 'No'), 'Page: ' + location.href].join('\n');
     const btn = gform.querySelector('button[type=submit]'); btn.disabled = true; btn.textContent = 'Sending…';
     try {
       const fd = new FormData();
