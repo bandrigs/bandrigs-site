@@ -165,9 +165,9 @@ if (form) {
     e.preventDefault();
     const d = Object.fromEntries(new FormData(form));
     const err = document.querySelector('#plan-error');
-    const bad = !d.name.trim() ? 'name' : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email.trim()) ? 'email' : '';
+    const bad = !d.name.trim() ? 'name' : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email.trim()) ? 'email' : String(d.phone || '').replace(/\D/g, '').length < 10 ? 'phone' : '';
     form.querySelectorAll('[aria-invalid]').forEach(x => x.removeAttribute('aria-invalid'));
-    if (bad) { err.textContent = bad === 'name' ? 'Please add your name.' : 'Please add a valid email address so we can reply.'; err.hidden = false; form.elements[bad].setAttribute('aria-invalid', 'true'); form.elements[bad].focus(); return; }
+    if (bad) { err.textContent = bad === 'name' ? 'Please add your name.' : bad === 'email' ? 'Please add a valid email address so we can reply.' : 'Please add a phone number so Ken can call you about your rig.'; err.hidden = false; form.elements[bad].setAttribute('aria-invalid', 'true'); form.elements[bad].focus(); return; }
     err.hidden = true;
     const sysName = d.system ? `${packages[d.system].name} (${packages[d.system].sub})` : 'Not sure yet';
     const body = `Name: ${d.name}\nEmail: ${d.email}\nPhone: ${d.phone}\nBand: ${d.band}\nPerformers: ${d.size}\nTiming: ${d.timing}\nInterested in: ${sysName}\nSMS consent: ${d.sms === 'yes' ? 'YES, opted in to texts on ' + new Date().toISOString() : 'No'}\n\nCurrent gear:\n${d.gear}\n\nNotes:\n${d.message}\n\n${summaryText(a)}`;
@@ -212,7 +212,7 @@ if (gform) {
     if (bad) { err.textContent = bad === 'first' ? 'Please add your first name.' : 'Please add a valid email address so we can send the guide.'; err.hidden = false; gform.elements[bad].setAttribute('aria-invalid', 'true'); gform.elements[bad].focus(); return; }
     err.hidden = true;
     const first = properName(d.first), last = d.last.trim() ? properName(d.last) : '-';
-    const desc = [church ? 'Free church guide download: The Ideal Worship Rig' : 'Free guide download: The Ideal BandRig', 'Source: ' + leadSource.ch + (leadSource.detail ? ' (' + leadSource.detail + ')' : '') + ', landed on ' + leadSource.land + ' ' + leadSource.at, 'Page: ' + location.href].join('\n');
+    const desc = [church ? 'Free church guide download: The Ideal Worship Rig' : 'Free guide download: The Ideal BandRig', 'Source: ' + leadSource.ch + (leadSource.detail ? ' (' + leadSource.detail + ')' : '') + ', landed on ' + leadSource.land + ' ' + leadSource.at, 'SMS consent: ' + (d.sms === 'yes' && String(d.phone || '').replace(/\D/g, '').length >= 10 ? 'Yes, opted in ' + new Date().toISOString() : 'No'), 'Page: ' + location.href].join('\n');
     const btn = gform.querySelector('button[type=submit]'); btn.disabled = true; btn.textContent = 'Sending…';
     try {
       const fd = new FormData();

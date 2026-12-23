@@ -326,7 +326,7 @@ page('/plan/', {
 <div class="form-grid">
 <label class="field"><span>Your name <i aria-hidden="true">*</i></span><input name="name" autocomplete="name" required aria-required="true"></label>
 <label class="field"><span>Email <i aria-hidden="true">*</i></span><input name="email" type="email" autocomplete="email" required aria-required="true"></label>
-<label class="field"><span>Phone</span><input name="phone" type="tel" autocomplete="tel"></label>
+<label class="field"><span>Phone <i aria-hidden="true">*</i></span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" required aria-required="true" placeholder="For a quick call about your rig"></label>
 <label class="field"><span>Band or act name</span><input name="band" autocomplete="organization"></label>
 <label class="field"><span>How many performers?</span><select name="size"><option value="">Choose one</option>${sizeOpts.map(o => `<option>${o}</option>`).join('')}</select></label>
 <label class="field"><span>When do you need it?</span><select name="timing"><option value="">Choose one</option>${timingOpts.map(o => `<option>${o}</option>`).join('')}</select></label>
@@ -455,8 +455,9 @@ const guideForm = (kind = '') => `<form class="form guide-form" id="guide-form"$
 <label class="field"><span>First name <i aria-hidden="true">*</i></span><input name="first" autocomplete="given-name" required aria-required="true"></label>
 <label class="field"><span>Last name</span><input name="last" autocomplete="family-name"></label>
 <label class="field"><span>Email <i aria-hidden="true">*</i></span><input name="email" type="email" autocomplete="email" required aria-required="true"></label>
-<label class="field"><span>Phone</span><input name="phone" type="tel" autocomplete="tel"></label>
+<label class="field"><span>Mobile (optional)</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel"></label>
 </div>
+<label class="consent"><input type="checkbox" name="sms" value="yes"><span>Text me one quick question so Ken can point me to the right rig. Msg &amp; data rates may apply. Reply STOP to opt out. See our <a href="/privacy/">Privacy Policy</a>.</span></label>
 <p class="error" id="guide-error" role="alert" hidden></p>
 <div class="form-submit"><button class="btn btn-primary" type="submit">Email me the guide ${arrow}</button><p class="small muted">Free. We’ll email you the download link. No spam.</p></div>
 </form>`;
