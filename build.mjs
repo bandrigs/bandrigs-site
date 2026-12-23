@@ -18,6 +18,8 @@ const DATA_V = ver('data.js');
 { const src = readFileSync('app.js', 'utf8'); const out = src.replace(/from '\/data\.js(\?v=[0-9a-f]+)?'/, `from '/data.js?v=${DATA_V}'`); if (out !== src) writeFileSync('app.js', out); }
 const CSS_V = ver('styles.css'), APP_V = ver('app.js');
 const PHONE = '858-232-3544', TEL = '+18582323544', EMAIL = 'sales@bandrigs.com';
+// Zoho Bookings "15-Minute Rig Call" (sales@ Bookings, weekdays 10:30 AM to 5 PM CT). /call/ forwards here.
+const BOOK_CALL = 'https://sales-bandrigs86.zohobookings.com/5021055000000048006';
 const arrow = '<span aria-hidden="true" class="arr"><svg class="tri" viewBox="0 0 10 12" width="9" height="11" aria-hidden="true"><path d="M0 0 10 6 0 12Z" fill="currentColor"/></svg></span>';
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -486,7 +488,7 @@ ${guideForm()}</div></div></section>
 <p class="guide-alt muted">Leading a worship team? <a href="/churches/guide/">Get the church edition, The Ideal Worship Rig ${arrow}</a></p></div></section>`,
 });
 page('/guide/thanks/', { title: 'Check your email | BandRigs', description: 'Your free guide is on its way.', noindex: true,
-  body: `<section class="page-head thanks"><div class="wrap"><div class="form sent"><p class="label ok">On its way</p><h1 data-guide-thanks>Check your email.</h1><p class="lead">Your copy of The Ideal BandRig is on its way from sales@bandrigs.com. It usually arrives within a minute or two.</p><p class="muted">Don’t see it? Check your spam or promotions folder, or call <a href="tel:${TEL}" style="white-space:nowrap">${PHONE}</a>.</p><div class="actions"><a class="btn btn-primary" href="/#finder">Find your rig ${arrow}</a><a class="btn btn-secondary" href="/systems/">Browse rigs &amp; pricing</a></div></div></div></section>` });
+  body: `<section class="page-head thanks"><div class="wrap"><div class="form sent"><p class="label ok">On its way</p><h1 data-guide-thanks>Check your email.</h1><p class="lead">Your copy of The Ideal BandRig is on its way from sales@bandrigs.com. It usually arrives within a minute or two.</p><p class="muted">Don’t see it? Check your spam or promotions folder, or call <a href="tel:${TEL}" style="white-space:nowrap">${PHONE}</a>.</p><p class="lead">Want help picking the right rig? Grab a free 15-minute call with Ken.</p><div class="actions"><a class="btn btn-primary" href="/call/">Book a 15-min rig call ${arrow}</a><a class="btn btn-secondary" href="/#finder">Find your rig</a></div></div></div></section>` });
 
 // Church edition of the guide: "The Ideal Worship Rig". Form posts to the Zoho web form "Church guide download"
 // (tag Church Guide); the CRM workflow "Send church guide to church guide leads" emails the PDF link from sales@.
@@ -515,11 +517,15 @@ ${guideForm('church')}</div></div></section>
 </div></div></section>`,
 });
 page('/churches/guide/thanks/', { title: 'Check your email | BandRigs', description: 'Your free church guide is on its way.', noindex: true,
-  body: `<section class="page-head thanks"><div class="wrap"><div class="form sent"><p class="label ok">On its way</p><h1 data-guide-thanks>Check your email.</h1><p class="lead">Your copy of The Ideal Worship Rig is on its way from sales@bandrigs.com. It usually arrives within a minute or two.</p><p class="muted">Don’t see it? Check your spam or promotions folder, or call <a href="tel:${TEL}" style="white-space:nowrap">${PHONE}</a>.</p><div class="actions"><a class="btn btn-primary" href="/plan/?system=band&amp;team=church">Plan a church rig ${arrow}</a><a class="btn btn-secondary" href="/churches/">Back to churches</a></div></div></div></section>` });
+  body: `<section class="page-head thanks"><div class="wrap"><div class="form sent"><p class="label ok">On its way</p><h1 data-guide-thanks>Check your email.</h1><p class="lead">Your copy of The Ideal Worship Rig is on its way from sales@bandrigs.com. It usually arrives within a minute or two.</p><p class="muted">Don’t see it? Check your spam or promotions folder, or call <a href="tel:${TEL}" style="white-space:nowrap">${PHONE}</a>.</p><p class="lead">Want help sizing a rig for your team? Grab a free 15-minute call with Ken.</p><div class="actions"><a class="btn btn-primary" href="/call/">Book a 15-min rig call ${arrow}</a><a class="btn btn-secondary" href="/plan/?system=band&amp;team=church">Plan a church rig</a></div></div></div></section>` });
 
 // Confirmation page after the Plan my rig form sends (not indexed, not in the sitemap)
 page('/thanks/', { title: 'Thanks, we got it | BandRigs', description: 'Your rig details were sent to BandRigs.', noindex: true,
-  body: `<section class="page-head thanks"><div class="wrap"><div class="form sent"><p class="label ok">Sent</p><h1 data-thanks>Thanks. We’ve got it.</h1><p class="lead">We’ll reply within one business day.</p><p class="muted">Show coming up fast? Call <a href="tel:${TEL}" style="white-space:nowrap">${PHONE}</a>.</p><div class="actions"><a class="btn btn-primary" href="/systems/">Browse rigs &amp; pricing ${arrow}</a><a class="btn btn-secondary" href="/">Back to home</a></div></div></div></section>` });
+  body: `<section class="page-head thanks"><div class="wrap"><div class="form sent"><p class="label ok">Sent</p><h1 data-thanks>Thanks. We’ve got it.</h1><p class="lead">Ken will reach out within one business day. Want to skip the wait? Pick a time for a free 15-minute rig call.</p><p class="muted">Show coming up fast? Call <a href="tel:${TEL}" style="white-space:nowrap">${PHONE}</a>.</p><div class="actions"><a class="btn btn-primary" href="/call/">Book a 15-min rig call ${arrow}</a><a class="btn btn-secondary" href="/systems/">Browse rigs &amp; pricing</a></div></div></div></section>` });
+
+// Short link for the booking page: bandrigs.com/call/ (use it in emails, texts, the business card and replies)
+page('/call/', { title: 'Book a 15-minute rig call | BandRigs', description: 'Pick a time for a free 15-minute call with Ken to plan your in-ear monitor rig.', noindex: true,
+  body: `<meta http-equiv="refresh" content="0; url=${BOOK_CALL}"><script>location.replace('${BOOK_CALL}')</script><section class="page-head thanks"><div class="wrap"><div class="form sent"><p class="label ok">Free 15-minute call</p><h1>Book a rig call with Ken.</h1><p class="lead">Opening the booking page…</p><div class="actions"><a class="btn btn-primary" href="${BOOK_CALL}">Pick a time ${arrow}</a></div></div></div></section>` });
 
 pages.push({ path: '/404.html', html: layout({ path: '/404.html', title: 'Page not found | BandRigs', description: 'This page doesn’t exist.', body: `<section class="page-head"><div class="wrap"><p class="label">404</p><h1>That page isn’t here.</h1><p class="lead">Try the rig finder or see our rigs and pricing.</p><div class="actions"><a class="btn btn-primary" href="/#finder">Find my rig ${arrow}</a><a class="btn btn-secondary" href="/systems/">Rigs &amp; pricing</a></div></div></section>` }) });
 
