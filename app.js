@@ -222,7 +222,7 @@ if (gform) {
       const res = await fetch(ZOHO.url, { method: 'POST', body: fd, cache: 'no-cache' });
       const out = (res.headers.get('Content-Type') || '').includes('application/json') ? await res.json() : null;
       if (!res.ok || (out && out.actionsubmit === 'error_msg')) throw new Error('zoho');
-      try { sessionStorage.setItem('br_first', first.split(' ')[0]); } catch {}
+      try { sessionStorage.setItem('br_first', first.split(' ')[0]); sessionStorage.setItem('br_guide', JSON.stringify({ first, last, email: d.email.trim(), who: d.who || '', when: d.when || '' })); } catch {}
       location.href = church ? '/churches/guide/thanks/' : '/guide/thanks/';
     } catch {
       err.innerHTML = 'Something went wrong sending the form. Email <a href="mailto:sales@bandrigs.com?subject=Free%20guide">sales@bandrigs.com</a> and we’ll send the guide right over.'; err.hidden = false;
@@ -232,6 +232,44 @@ if (gform) {
 }
 const gThanks = document.querySelector('[data-guide-thanks]');
 if (gThanks) { let n = ''; try { n = sessionStorage.getItem('br_first') || ''; } catch {} if (n) gThanks.textContent = `Thanks, ${n}. Check your email.`; }
+
+// Guide thank-you pages: free 10-minute rig check (Zoho web form "Rig check request", tag Rig Check).
+// The hourly sales run merges it into the guide lead (same email) and makes a call task for Ken.
+const RIG_CHECK = { xnQsjsdp: 'f9625042ef01551d591e23b83da9bac7a56d5a00db5ee84d352c5863f715bf4c', xmIwtLD: '212ed672358a221e81ffa7b9d32a0de77f68a29c21ffbddb52382cd5bd4dae11ae4a8cd45a6bd15b4a975f73b7f10bd7' };
+const rc = document.querySelector('#rig-check');
+if (rc) {
+  let g = null; try { g = JSON.parse(sessionStorage.getItem('br_guide') || 'null'); } catch {}
+  if (!g || !g.email) rc.querySelectorAll('.rc-who').forEach(x => { x.hidden = false; x.querySelector('input').required = true; });
+  rc.addEventListener('submit', async e => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(rc));
+    const err = rc.querySelector('#rc-error');
+    const first = g && g.first ? g.first : properName(d.first || ''), email = g && g.email ? g.email : String(d.email || '').trim();
+    const digits = String(d.phone || '').replace(/\D/g, '');
+    rc.querySelectorAll('[aria-invalid]').forEach(x => x.removeAttribute('aria-invalid'));
+    const bad = !first ? 'first' : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ? 'email' : digits.length < 10 ? 'phone' : '';
+    if (bad) { err.textContent = bad === 'phone' ? 'Please add a phone number so Ken can call you.' : bad === 'email' ? 'Please add your email address.' : 'Please add your first name.'; err.hidden = false; rc.elements[bad].setAttribute('aria-invalid', 'true'); rc.elements[bad].focus(); return; }
+    err.hidden = true;
+    const last = g && g.last && g.last !== '-' ? g.last : '-';
+    const desc = ['Free 10-minute rig check requested (guide thank-you page)', 'Best time to call: ' + d.best + ' (visitor time ' + Intl.DateTimeFormat().resolvedOptions().timeZone + ')', 'SMS consent: ' + (d.sms === 'yes' ? 'Yes, opted in ' + new Date().toISOString() : 'No'), g ? (rc.dataset.guide === 'church' ? 'Worship team: ' : 'Rig for: ') + (g.who || '-') + ' | When needed: ' + (g.when || '-') : '', 'Source: ' + leadSource.ch + (leadSource.detail ? ' (' + leadSource.detail + ')' : ''), 'Page: ' + location.href].filter(Boolean).join('\n');
+    const btn = rc.querySelector('button[type=submit]'); btn.disabled = true; btn.textContent = 'Sending…';
+    try {
+      const fd = new FormData();
+      [['xnQsjsdp', RIG_CHECK.xnQsjsdp], ['zc_gad', ''], ['xmIwtLD', RIG_CHECK.xmIwtLD], ['actionType', ZOHO.actionType], ['returnURL', 'null'], ['aG9uZXlwb3Q', ''],
+        ['Company', (first + ' ' + (last === '-' ? '' : last)).trim().slice(0, 200)], ['First Name', first.slice(0, 40)], ['Last Name', last.slice(0, 80)], ['Email', email.slice(0, 100)], ['Phone', usPhone(d.phone).slice(0, 30)],
+        ['Lead Source', ZOHO.source[leadSource.ch] || leadSource.ch], ['Description', desc]].forEach(([k, v]) => fd.append(k, v));
+      const res = await fetch(ZOHO.url, { method: 'POST', body: fd, cache: 'no-cache' });
+      const out = (res.headers.get('Content-Type') || '').includes('application/json') ? await res.json() : null;
+      if (!res.ok || (out && out.actionsubmit === 'error_msg')) throw new Error('zoho');
+      try { window.gtag && gtag('event', 'rig_check_request', { form: rc.dataset.guide === 'church' ? 'church_guide' : 'free_guide' }); } catch {}
+      const when = d.best === 'Any time' ? 'soon' : 'in the ' + d.best.toLowerCase();
+      rc.innerHTML = `<p class="label ok">Got it</p><h2 class="rc-title">Thanks${first ? ', ' + first.split(' ')[0] : ''}. Ken will call you ${when}.</h2><p class="muted">Calls come from ${'(858) 232-3544'}. Save the number so you know it’s us.</p>`;
+    } catch {
+      err.innerHTML = 'Something went wrong. Call or text <a href="tel:+18582323544">(858) 232-3544</a> and Ken will set up your rig check.'; err.hidden = false;
+      btn.disabled = false; btn.innerHTML = 'Call me ' + arrow;
+    }
+  });
+}
 
 // Thanks page: greet by first name when we have it
 const thanksH = document.querySelector('[data-thanks]');

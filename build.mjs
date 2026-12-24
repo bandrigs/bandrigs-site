@@ -461,7 +461,7 @@ const guideForm = (kind = '') => `<form class="form guide-form" id="guide-form"$
 <label class="field"><span>${kind === 'church' ? 'How many on your worship team?' : 'Who is the rig for?'} <i aria-hidden="true">*</i></span><select name="who" required aria-required="true"><option value="">Choose one</option>${(kind === 'church' ? ['1–3 people', '4–6 people', '7 or more', 'I run sound / tech'] : ['Solo or duo act', 'My band (3–6)', 'Band of 7 or more', 'Church or worship team', 'I run sound / production', 'Just learning']).map(o => `<option>${o}</option>`).join('')}</select></label>
 <label class="field"><span>When do you need a rig? <i aria-hidden="true">*</i></span><select name="when" required aria-required="true"><option value="">Choose one</option>${timingOpts.map(o => `<option>${o}</option>`).join('')}</select></label>
 </div>
-<label class="consent"><input type="checkbox" name="sms" value="yes"><span>Text me one quick question so Ken can point me to the right rig. Msg &amp; data rates may apply. Reply STOP to opt out. See our <a href="/privacy/">Privacy Policy</a>.</span></label>
+<label class="consent"><input type="checkbox" name="sms" value="yes"><span>Also text me the download link. Ken may follow up by text. Msg &amp; data rates may apply. Reply STOP to opt out. See our <a href="/privacy/">Privacy Policy</a>.</span></label>
 <p class="error" id="guide-error" role="alert" hidden></p>
 <div class="form-submit"><button class="btn btn-primary" type="submit">Email me the guide ${arrow}</button><p class="small muted">Free. We’ll email you the download link. No spam.</p></div>
 </form>`;
@@ -489,8 +489,22 @@ ${guideForm()}</div></div></section>
 </div>
 <p class="guide-alt muted">Leading a worship team? <a href="/churches/guide/">Get the church edition, The Ideal Worship Rig ${arrow}</a></p></div></section>`,
 });
+const rigCheck = kind => `<form class="form rig-check" id="rig-check"${kind ? ` data-guide="${kind}"` : ''} novalidate>
+<p class="label">Free 10-minute rig check</p>
+<h2 class="rc-title">Want Ken to look at your setup?</h2>
+<p class="muted">Leave your number and Ken will call you for a free 10-minute rig check. No sales pitch, just straight answers about ${kind === 'church' ? 'your team’s' : 'your'} rig.</p>
+<div class="form-grid">
+<label class="field rc-who" hidden><span>First name <i aria-hidden="true">*</i></span><input name="first" autocomplete="given-name"></label>
+<label class="field rc-who" hidden><span>Email <i aria-hidden="true">*</i></span><input name="email" type="email" autocomplete="email"></label>
+<label class="field"><span>Phone <i aria-hidden="true">*</i></span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" required aria-required="true"></label>
+<label class="field"><span>Best time to call</span><select name="best"><option>Any time</option><option>Morning</option><option>Afternoon</option><option>Evening</option></select></label>
+</div>
+<label class="consent"><input type="checkbox" name="sms" value="yes"><span>OK to text me if Ken misses me. Msg &amp; data rates may apply. Reply STOP to opt out. See our <a href="/privacy/">Privacy Policy</a>.</span></label>
+<p class="error" id="rc-error" role="alert" hidden></p>
+<div class="form-submit"><button class="btn btn-primary" type="submit">Call me ${arrow}</button><p class="small muted">Weekdays, Central time. We never share your number.</p></div>
+</form>`;
 page('/guide/thanks/', { title: 'Check your email | BandRigs', description: 'Your free guide is on its way.', noindex: true,
-  body: `<section class="page-head thanks"><div class="wrap"><div class="form sent"><p class="label ok">On its way</p><h1 data-guide-thanks>Check your email.</h1><p class="lead">Your copy of The Ideal BandRig is on its way from sales@bandrigs.com. It usually arrives within a minute or two.</p><p class="muted">Don’t see it? Check your spam or promotions folder, or call <a href="tel:${TEL}" style="white-space:nowrap">${PHONE}</a>.</p><p class="lead">Want help picking the right rig? Grab a free 15-minute call with Ken.</p><div class="actions"><a class="btn btn-primary" href="/call/">Book a 15-min rig call ${arrow}</a><a class="btn btn-secondary" href="/#finder">Find your rig</a></div></div></div></section>` });
+  body: `<section class="page-head thanks"><div class="wrap"><div class="form sent"><p class="label ok">On its way</p><h1 data-guide-thanks>Check your email.</h1><p class="lead">Your copy of The Ideal BandRig is on its way from sales@bandrigs.com. It usually arrives within a minute or two.</p><p class="muted">Don’t see it? Check your spam or promotions folder, or call <a href="tel:${TEL}" style="white-space:nowrap">${PHONE}</a>.</p></div>${rigCheck('')}<p class="muted rc-alt">Rather pick a time yourself? <a href="/call/">Book a 15-minute rig call</a>.</p></div></section>` });
 
 // Church edition of the guide: "The Ideal Worship Rig". Form posts to the Zoho web form "Church guide download"
 // (tag Church Guide); the CRM workflow "Send church guide to church guide leads" emails the PDF link from sales@.
@@ -519,7 +533,7 @@ ${guideForm('church')}</div></div></section>
 </div></div></section>`,
 });
 page('/churches/guide/thanks/', { title: 'Check your email | BandRigs', description: 'Your free church guide is on its way.', noindex: true,
-  body: `<section class="page-head thanks"><div class="wrap"><div class="form sent"><p class="label ok">On its way</p><h1 data-guide-thanks>Check your email.</h1><p class="lead">Your copy of The Ideal Worship Rig is on its way from sales@bandrigs.com. It usually arrives within a minute or two.</p><p class="muted">Don’t see it? Check your spam or promotions folder, or call <a href="tel:${TEL}" style="white-space:nowrap">${PHONE}</a>.</p><p class="lead">Want help sizing a rig for your team? Grab a free 15-minute call with Ken.</p><div class="actions"><a class="btn btn-primary" href="/call/">Book a 15-min rig call ${arrow}</a><a class="btn btn-secondary" href="/plan/?system=band&amp;team=church">Plan a church rig</a></div></div></div></section>` });
+  body: `<section class="page-head thanks"><div class="wrap"><div class="form sent"><p class="label ok">On its way</p><h1 data-guide-thanks>Check your email.</h1><p class="lead">Your copy of The Ideal Worship Rig is on its way from sales@bandrigs.com. It usually arrives within a minute or two.</p><p class="muted">Don’t see it? Check your spam or promotions folder, or call <a href="tel:${TEL}" style="white-space:nowrap">${PHONE}</a>.</p></div>${rigCheck('church')}<p class="muted rc-alt">Rather pick a time yourself? <a href="/call/">Book a 15-minute rig call</a>.</p></div></section>` });
 
 // Confirmation page after the Plan my rig form sends (not indexed, not in the sitemap)
 page('/thanks/', { title: 'Thanks, we got it | BandRigs', description: 'Your rig details were sent to BandRigs.', noindex: true,

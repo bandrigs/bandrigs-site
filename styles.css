@@ -356,3 +356,8 @@ p.rig-sub{margin:0 0 var(--s4)}
 .church-guide h2{margin:0 0 var(--s3)}.church-guide p.muted{max-width:56ch}.church-guide .actions{margin-top:var(--s5)}
 .guide-alt{margin-top:var(--s6)}
 @media (max-width:720px){.church-guide{grid-template-columns:96px 1fr;gap:var(--s4);padding:var(--s5);align-items:start}}
+.thanks .rig-check,.thanks .rc-alt{max-width:640px;margin-left:auto;margin-right:auto}
+.rig-check{margin-top:24px}
+.rig-check [hidden]{display:none}
+.rig-check .rc-title{font-size:var(--fs-h3);line-height:1.2;margin:4px 0 8px}
+.rc-alt{margin-top:16px}
