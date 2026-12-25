@@ -39,7 +39,7 @@
     const first = properName(d.first), last = d.last.trim() ? properName(d.last) : '-';
     const how = { nfc: 'tapped the NFC card', qr: 'scanned the QR code', link: 'opened the card link' }[ctx.src] || ctx.src;
     const desc = ['Met Ken in person: ' + how + (eventName ? ' at ' + eventName : ''),
-      'SMS consent: ' + (d.sms === 'yes' ? 'Yes, opted in ' + new Date().toISOString() : 'No'), 'Page: ' + location.href].join('\n');
+      'SMS consent: ' + (String(d.phone || '').replace(/\D/g, '').length >= 10 ? 'Yes, agreed by sending ' + new Date().toISOString() : 'No'), 'Page: ' + location.href].join('\n');
     const btn = form.querySelector('button[type=submit]'); btn.disabled = true; btn.textContent = 'Sending…';
     try {
       const fd = new FormData();

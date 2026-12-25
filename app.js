@@ -3,6 +3,7 @@ import { packages, gear, recommend } from '/data.js?v=ccb4cb8876';
 const KEY = 'bandrigs-finder';
 const arrow = '<span aria-hidden="true" class="arr"><svg class="tri" viewBox="0 0 10 12" width="9" height="11" aria-hidden="true"><path d="M0 0 10 6 0 12Z" fill="currentColor"/></svg></span>';
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const smsOk = d => String(d.phone || '').replace(/\D/g, '').length >= 10;
 const load = () => { try { return JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch { return {}; } };
 if (location.hash === '#finder-restart') { try { sessionStorage.removeItem(KEY); } catch {} history.replaceState(null, '', location.pathname + '#finder'); requestAnimationFrame(() => document.getElementById('finder')?.scrollIntoView()); }
 const save = a => { try { sessionStorage.setItem(KEY, JSON.stringify(a)); } catch {} };
@@ -170,8 +171,8 @@ if (form) {
     if (bad) { err.textContent = bad === 'name' ? 'Please add your name.' : bad === 'email' ? 'Please add a valid email address so we can reply.' : 'Please add a phone number so Ken can call you about your rig.'; err.hidden = false; form.elements[bad].setAttribute('aria-invalid', 'true'); form.elements[bad].focus(); return; }
     err.hidden = true;
     const sysName = d.system ? `${packages[d.system].name} (${packages[d.system].sub})` : 'Not sure yet';
-    const body = `Name: ${d.name}\nEmail: ${d.email}\nPhone: ${d.phone}\nBand: ${d.band}\nPerformers: ${d.size}\nTiming: ${d.timing}\nInterested in: ${sysName}\nSMS consent: ${d.sms === 'yes' ? 'YES, opted in to texts on ' + new Date().toISOString() : 'No'}\n\nCurrent gear:\n${d.gear}\n\nNotes:\n${d.message}\n\n${summaryText(a)}`;
-    const crmDesc = [['Rig', sysName], ['Performers', d.size], ['SMS consent', d.sms === 'yes' ? 'Yes, opted in ' + new Date().toISOString() : 'No'], ['Current gear', d.gear], ['Notes', d.message]]
+    const body = `Name: ${d.name}\nEmail: ${d.email}\nPhone: ${d.phone}\nBand: ${d.band}\nPerformers: ${d.size}\nTiming: ${d.timing}\nInterested in: ${sysName}\nSMS consent: ${smsOk(d) ? 'YES, agreed by submitting (consent line above Submit) on ' + new Date().toISOString() : 'No'}\n\nCurrent gear:\n${d.gear}\n\nNotes:\n${d.message}\n\n${summaryText(a)}`;
+    const crmDesc = [['Rig', sysName], ['Performers', d.size], ['SMS consent', smsOk(d) ? 'Yes, agreed by submitting ' + new Date().toISOString() : 'No'], ['Current gear', d.gear], ['Notes', d.message]]
       .filter(([, v]) => v && String(v).trim()).map(([k, v]) => `${k}: ${String(v).trim().replace(/\s*\n\s*/g, '; ')}`)
       .concat(['Source: ' + leadSource.ch + (leadSource.detail ? ' (' + leadSource.detail + ')' : '') + ', landed on ' + leadSource.land + ' ' + leadSource.at, 'Page: ' + location.href]).join('\n');
     const btn = form.querySelector('button[type=submit]'); btn.disabled = true; btn.textContent = 'Sending…';
@@ -212,7 +213,7 @@ if (gform) {
     if (bad) { err.textContent = bad === 'first' ? 'Please add your first name.' : bad === 'email' ? 'Please add a valid email address so we can send the guide.' : bad === 'who' ? (church ? 'Please pick your worship team size.' : 'Please pick who the rig is for.') : 'Please pick when you need a rig.'; err.hidden = false; gform.elements[bad].setAttribute('aria-invalid', 'true'); gform.elements[bad].focus(); return; }
     err.hidden = true;
     const first = properName(d.first), last = d.last.trim() ? properName(d.last) : '-';
-    const desc = [church ? 'Free church guide download: The Ideal Worship Rig' : 'Free guide download: The Ideal BandRig', (church ? 'Worship team: ' : 'Rig for: ') + (d.who || '-'), 'When needed: ' + (d.when || '-'), 'Source: ' + leadSource.ch + (leadSource.detail ? ' (' + leadSource.detail + ')' : '') + ', landed on ' + leadSource.land + ' ' + leadSource.at, 'SMS consent: ' + (d.sms === 'yes' && String(d.phone || '').replace(/\D/g, '').length >= 10 ? 'Yes, opted in ' + new Date().toISOString() : 'No'), 'Page: ' + location.href].join('\n');
+    const desc = [church ? 'Free church guide download: The Ideal Worship Rig' : 'Free guide download: The Ideal BandRig', (church ? 'Worship team: ' : 'Rig for: ') + (d.who || '-'), 'When needed: ' + (d.when || '-'), 'Source: ' + leadSource.ch + (leadSource.detail ? ' (' + leadSource.detail + ')' : '') + ', landed on ' + leadSource.land + ' ' + leadSource.at, 'SMS consent: ' + (smsOk(d) ? 'Yes, agreed by submitting ' + new Date().toISOString() : 'No'), 'Page: ' + location.href].join('\n');
     const btn = gform.querySelector('button[type=submit]'); btn.disabled = true; btn.textContent = 'Sending…';
     try {
       const fd = new FormData();
@@ -251,7 +252,7 @@ if (rc) {
     if (bad) { err.textContent = bad === 'phone' ? 'Please add a phone number so Ken can call you.' : bad === 'email' ? 'Please add your email address.' : 'Please add your first name.'; err.hidden = false; rc.elements[bad].setAttribute('aria-invalid', 'true'); rc.elements[bad].focus(); return; }
     err.hidden = true;
     const last = g && g.last && g.last !== '-' ? g.last : '-';
-    const desc = ['Free 10-minute rig check requested (guide thank-you page)', 'Best time to call: ' + d.best + ' (visitor time ' + Intl.DateTimeFormat().resolvedOptions().timeZone + ')', 'SMS consent: ' + (d.sms === 'yes' ? 'Yes, opted in ' + new Date().toISOString() : 'No'), g ? (rc.dataset.guide === 'church' ? 'Worship team: ' : 'Rig for: ') + (g.who || '-') + ' | When needed: ' + (g.when || '-') : '', 'Source: ' + leadSource.ch + (leadSource.detail ? ' (' + leadSource.detail + ')' : ''), 'Page: ' + location.href].filter(Boolean).join('\n');
+    const desc = ['Free 10-minute rig check requested (guide thank-you page)', 'Best time to call: ' + d.best + ' (visitor time ' + Intl.DateTimeFormat().resolvedOptions().timeZone + ')', 'SMS consent: ' + (smsOk(d) ? 'Yes, agreed by submitting ' + new Date().toISOString() : 'No'), g ? (rc.dataset.guide === 'church' ? 'Worship team: ' : 'Rig for: ') + (g.who || '-') + ' | When needed: ' + (g.when || '-') : '', 'Source: ' + leadSource.ch + (leadSource.detail ? ' (' + leadSource.detail + ')' : ''), 'Page: ' + location.href].filter(Boolean).join('\n');
     const btn = rc.querySelector('button[type=submit]'); btn.disabled = true; btn.textContent = 'Sending…';
     try {
       const fd = new FormData();

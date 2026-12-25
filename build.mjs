@@ -338,7 +338,7 @@ page('/plan/', {
 <label class="field"><span>Gear you already have</span><textarea name="gear" rows="2" placeholder="Mixer, in-ear systems, stage boxes, anything you want to keep"></textarea></label>
 <label class="field"><span>Anything else?</span><textarea name="message" rows="2" placeholder="Typical venues, what you want to fix, budget range"></textarea></label>
 </div>
-<label class="consent"><input type="checkbox" name="sms" value="yes"><span>Yes, BandRigs may text me about my inquiry, quote, build and support at the phone number above. Message frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. Consent is optional and not required to buy. See our <a href="/privacy/">Privacy Policy</a> and <a href="/terms/">Terms</a>.</span></label>
+<p class="consent consent-note"><input type="hidden" name="sms" value="yes"><span>By submitting, you agree BANDRIGS may text you about your request at the number you gave. Msg frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. See our <a href="/privacy/">Privacy Policy</a>.</span></p>
 <p class="error" id="plan-error" role="alert" hidden></p>
 <div class="form-submit"><button class="btn btn-primary" type="submit">Send my details ${arrow}</button>
 <p class="small muted">We only use this to reply to you. No newsletter.</p></div>
@@ -461,7 +461,7 @@ const guideForm = (kind = '') => `<form class="form guide-form" id="guide-form"$
 <label class="field"><span>${kind === 'church' ? 'How many on your worship team?' : 'Who is the rig for?'} <i aria-hidden="true">*</i></span><select name="who" required aria-required="true"><option value="">Choose one</option>${(kind === 'church' ? ['1–3 people', '4–6 people', '7 or more', 'I run sound / tech'] : ['Solo or duo act', 'My band (3–6)', 'Band of 7 or more', 'Church or worship team', 'I run sound / production', 'Just learning']).map(o => `<option>${o}</option>`).join('')}</select></label>
 <label class="field"><span>When do you need a rig? <i aria-hidden="true">*</i></span><select name="when" required aria-required="true"><option value="">Choose one</option>${timingOpts.map(o => `<option>${o}</option>`).join('')}</select></label>
 </div>
-<label class="consent"><input type="checkbox" name="sms" value="yes"><span>Also text me the download link. Ken may follow up by text. Msg &amp; data rates may apply. Reply STOP to opt out. See our <a href="/privacy/">Privacy Policy</a>.</span></label>
+<p class="consent consent-note"><input type="hidden" name="sms" value="yes"><span>By submitting, you agree BANDRIGS may text you about your request at the number you gave. Msg frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. See our <a href="/privacy/">Privacy Policy</a>.</span></p>
 <p class="error" id="guide-error" role="alert" hidden></p>
 <div class="form-submit"><button class="btn btn-primary" type="submit">Email me the guide ${arrow}</button><p class="small muted">Free. We’ll email you the download link. No spam.</p></div>
 </form>`;
@@ -499,7 +499,7 @@ const rigCheck = kind => `<form class="form rig-check" id="rig-check"${kind ? ` 
 <label class="field"><span>Phone <i aria-hidden="true">*</i></span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" required aria-required="true"></label>
 <label class="field"><span>Best time to call</span><select name="best"><option>Any time</option><option>Morning</option><option>Afternoon</option><option>Evening</option></select></label>
 </div>
-<label class="consent"><input type="checkbox" name="sms" value="yes"><span>OK to text me if Ken misses me. Msg &amp; data rates may apply. Reply STOP to opt out. See our <a href="/privacy/">Privacy Policy</a>.</span></label>
+<p class="consent consent-note"><input type="hidden" name="sms" value="yes"><span>By submitting, you agree BANDRIGS may text you about your request at the number you gave. Msg frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. See our <a href="/privacy/">Privacy Policy</a>.</span></p>
 <p class="error" id="rc-error" role="alert" hidden></p>
 <div class="form-submit"><button class="btn btn-primary" type="submit">Call me ${arrow}</button><p class="small muted">Weekdays, Central time. We never share your number.</p></div>
 </form>`;

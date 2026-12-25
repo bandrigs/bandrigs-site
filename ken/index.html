@@ -91,7 +91,7 @@ input[aria-invalid]{border-color:var(--error)}
 <div class="f"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" inputmode="email" required></div>
 <div class="f"><label for="phone">Mobile</label><input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel"></div>
 <div class="f"><label for="band">Band or church <span style="color:var(--muted);font-weight:400">(optional)</span></label><input id="band" name="band" autocomplete="organization"></div>
-<label class="consent"><input type="checkbox" name="sms" value="yes">OK to text me about my rig. Message and data rates may apply. Reply STOP to opt out.</label>
+<p class="consent consent-note"><input type="hidden" name="sms" value="yes">By sending, you agree BANDRIGS may text you about your rig at the number you gave. Msg &amp; data rates may apply. Reply STOP to opt out.</p>
 <p class="err" id="card-error" role="alert" hidden></p>
 <button class="save" type="submit">Send to Ken</button>
 </form>
