@@ -391,13 +391,21 @@ function rigText(){ const R=rig(), p=spec(), D=S.deal;
    'INPUT PATCH', pad('Ch',4)+pad('Source',cw)+pad('Ch',4)+'Source', ...Array.from({length:half},(_,i)=>pad(two(i+1),4)+pad(p.ch[i],cw)+(p.ch[i+half]!==undefined?pad(two(i+half+1),4)+p.ch[i+half]:'')),'',
    'GEAR (top to bottom as racked)', pad('Qty',5)+pad('Equipment',gw)+'Where', ...R.L.map(x=>pad(x.q,5)+pad(x.k==='cat6l'?'Cat6 shielded cable 50 ft':G[x.k][0],gw)+x.where+(x.note?NB+'('+x.note+')':'')),'',
    'Rig data (for Claude): '+JSON.stringify({n:S.n,names:S.names,mixes:S.mixes,foh:S.foh,fohEx:S.fohEx,rack:S.rack,travel:S.travel,mixAt:S.mixAt,twin:S.twin,comb:S.comb,caseType:S.caseType,power:S.power,macShelf:S.macShelf,redundant:S.redundant===true,players:S.players,extra:S.extra||[]})].filter(l=>l!==null).join('\n'); }
+// rig link (Ken, Dec 29): the client's rig rides in the case email's button as #rig-<deflate-raw, base32>.
+const B32='abcdefghijklmnopqrstuvwxyz234567';
+async function rigCode(desc, D){ try { if(!window.CompressionStream) return '';
+  const i=desc.indexOf('Rig data (for Claude):'); if(i<0) return ''; const r=JSON.parse(desc.slice(i+22).trim());
+  const d={client:D.client||'',contact:cap(D.contact||''),email:String(D.email||'').trim(),phone:usPhone(D.phone||''),date:D.date||'',notes:D.notes||''};
+  const by=new Uint8Array(await new Response(new Blob([JSON.stringify({r,d})]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());
+  let o='',v=0,n=0; for(const x of by){ v=(v<<8)|x; n+=8; while(n>=5){ o+=B32[(v>>>(n-5))&31]; n-=5; } v&=(1<<n)-1; } if(n) o+=B32[(v<<(5-n))&31];
+  return 'rig-'+o; } catch(e){ return ''; } }
 async function sendRig(btn){ const D=S.deal;
   if(!String(D.contact||'').trim()||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(D.email||'').trim())){ say('Please add your name and a valid email.'); return; }
-  btn.disabled=true; btn.textContent='Sending…'; const desc=rigText();
+  btn.disabled=true; btn.textContent='Sending…'; const desc=rigText(); const code=await rigCode(desc,D);
   try { const fd=new FormData();
     [['xnQsjsdp',CASE.xnQsjsdp],['zc_gad',''],['xmIwtLD',CASE.xmIwtLD],['actionType',CASE.actionType],['returnURL','null'],['aG9uZXlwb3Q',''],
      ['Status','New'],['Case Origin','Web'],['Subject',('Rig builder: '+(D.client||cap(D.contact))).slice(0,300)],['Reported By',cap(D.contact).slice(0,255)],
-     ['Email',D.email.trim().slice(0,300)],['Phone',usPhone(D.phone||'').slice(0,300)],['Description',desc.slice(0,32000)]].forEach(([k,v])=>fd.append(k,v));
+     ['Email',D.email.trim().slice(0,300)],['Phone',usPhone(D.phone||'').slice(0,300)],['Description',desc.slice(0,32000)],['Solution',code.slice(0,32000)]].forEach(([k,v])=>fd.append(k,v));
     const res=await fetch(CASE.url,{method:'POST',body:fd,cache:'no-cache'}); const out=(res.headers.get('Content-Type')||'').includes('application/json')?await res.json():null;
     if(!res.ok||(out&&out.actionsubmit==='error_msg')) throw new Error('zoho');
     S.sent=true; render(); const c=$('#sendcard'); if(c) c.scrollIntoView({block:'center'});
