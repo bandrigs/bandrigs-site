@@ -306,9 +306,9 @@ function render(){ syncMixes(); prog(); const p=spec(); let h='';
   const D=S.deal, f=(k,l,t='text',x='')=>`<label>${l}<input type="${t}" data-deal="${k}" value="${esc(D[k]||'')}" ${x}></label>`;
   if (CLIENT) {
   h=`<h2>Here’s your rig</h2><p>Built from your answers, with the real gear in each rack. Send it to us and Ken will go over it with you and send your quote.</p>${rigHTML()}
-  <div class="card" id="sendcard"><h3>Send it to BANDRIGS</h3>${S.sent?`<p style="margin:0">Thanks${D.contact?', '+esc(D.contact.split(' ')[0]):''}! Your rig is on its way to Ken. He’ll be in touch within one business day.</p>`:`<div class="deal">${f('contact','Your name *','text','autocomplete="name"')}${f('email','Email *','email','autocomplete="email"')}${f('phone','Phone','tel','autocomplete="tel"')}${f('client','Band or church')}${f('date','First show or needed by')}</div>
+  <div class="card" id="sendcard"><h3>Send it to BANDRIGS</h3>${S.sent?`<p style="margin:0">Thanks${D.contact?', '+esc(D.contact.split(' ')[0]):''}! Your rig is on its way to Ken. He’ll be in touch within one business day.</p><div class="acts"><button class="go" data-pdf>Download rig PDF</button><span id="say" role="status"></span></div>`:`<div class="deal">${f('contact','Your name *','text','autocomplete="name"')}${f('email','Email *','email','autocomplete="email"')}${f('phone','Phone','tel','autocomplete="tel"')}${f('client','Band or church')}${f('date','First show or needed by')}</div>
   <div class="deal" style="grid-template-columns:1fr;margin-top:10px"><label>Anything else we should know?<textarea data-deal="notes" rows="2">${esc(D.notes||'')}</textarea></label></div>
-  <div class="acts"><button class="go" data-send>Send my rig</button><button data-pdf>Download rig PDF</button><span id="say" role="status"></span></div>`}</div>`;
+  <div class="acts"><button class="go" data-send>Send my rig</button><span id="say" role="status"></span></div><p class="hint" style="margin:8px 0 0">Once your rig is sent, you can download it as a PDF.</p>`}</div>`;
   } else {
   h=`<h2>Rig and estimate</h2><p>Built from the answers, with the real gear in each rack. Download the rig PDF for the client, or save the rig and ask Claude to turn it into an itemized Zoho Books estimate.</p>
   <div class="card"><h3>Deal</h3><div class="deal">${f('client','Band or client')}${f('contact','Contact name')}${f('email','Email','email')}${f('date','First show or needed by')}</div><div class="deal" style="grid-template-columns:1fr;margin-top:10px"><label>Notes<textarea data-deal="notes" rows="2">${esc(D.notes)}</textarea></label></div></div>
@@ -320,7 +320,7 @@ function render(){ syncMixes(); prog(); const p=spec(); let h='';
    'Check the list of people who get their own mix. Pick Stereo or Mono and Wireless or Wired for each, and add or remove rows.',
    'Pick how the house PA gets your sound. If you send all but a few channels, tap the ones that stay off the house.',
    'Choose how the rig sits on stage and how it travels.',
-   'Look over your rig, add your name and email, and tap Send my rig. Download the PDF to keep a copy.'];
+   'Look over your rig, add your name and email, and tap Send my rig. Then download the PDF to keep a copy.'];
   h=`<div class="todo">${S.step===0?`<b>How it works.</b> Five quick steps, about 5 minutes: channels, in-ear mixes, front of house, racks, then send it to us. Not sure about something? Leave the default and Ken will sort it out with you on the call.<br>`:''}<b>Step ${S.step+1} of 5:</b> ${TODO[S.step]}</div>`+h; }
  h+=`<div class="nav"><button data-back ${S.step===0?'style="visibility:hidden"':''}>Back</button><button class="reset" data-reset>Start over</button>${S.step<4?`<button class="go" data-next>Next: ${STEPS[S.step+1]}</button>`:'<span></span>'}</div>`;
  $('#step').innerHTML=`<div class="step">${h}</div>`; $('#spec').innerHTML=specHTML(p,false); }
@@ -370,7 +370,7 @@ document.addEventListener('change',e=>{ const t=e.target;
  if('hours' in t.dataset){S.hours=Math.max(0,+t.value||0);render();}
  if('open' in t.dataset&&t.value){const r=saved.find(x=>x.id===t.value); if(r){S=JSON.parse(JSON.stringify(r.state)); S.step=4; S.id=r.id; render(); say('Opened '+(S.deal.client||'rig')+'.');}} });
 document.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return;
- if('pdf' in b.dataset) makePDF(); if('save' in b.dataset) saveRig(); if('send' in b.dataset) sendRig(b); });
+ if('pdf' in b.dataset && (!CLIENT||S.sent)) makePDF(); if('save' in b.dataset) saveRig(); if('send' in b.dataset) sendRig(b); });
 const CASE={url:'https://crm.zoho.com/crm/WebToCaseForm',xnQsjsdp:'ce0df6f42543164aa46fac451a7f812aa468e81cde31ab3a556e0ed9706c8196',xmIwtLD:'b581d03a0e6fb8a0c98c118c1794db69934044e7234b7a7ae2c2ca40a1a21c8fce356750e336e3cb4039ea705f8608bf',actionType:'Q2FzZXM='};
 const usPhone=v=>{const d=String(v).replace(/\D/g,'').replace(/^1(?=\d{10}$)/,'');return d.length===10?`(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}`:String(v).trim();};
 const cap=v=>String(v).trim().replace(/\s+/g,' ').replace(/\b([a-z])/g,(m,c)=>c.toUpperCase());
