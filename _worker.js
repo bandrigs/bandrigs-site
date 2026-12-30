@@ -184,10 +184,43 @@ async function rigCaseHook(request, env, ctx) {
   return json2({ accepted: true });
 }
 
+// Quote marked Sent -> Deal stage Quoted (Ken, Dec 29 2026). Zoho Books workflow "Quote sent: move Deal to Quoted"
+// (Quotes, when status becomes Sent) calls POST /api/zoho/quote-sent with header X-Hook-Key and estimate_id.
+// Forward only: from Converted Lead, Rig Builder or Rig Plan Booked. The hourly crm_sync.py does the same as a backup.
+const EARLY_STAGES = new Set(['Converted Lead', 'Rig Builder', 'Rig Plan Booked']);
+async function quoteSent(estId, env) {
+  const tok = await zohoToken(env);
+  const h = { Authorization: 'Zoho-oauthtoken ' + tok, 'content-type': 'application/json' };
+  const e = ((await (await fetch(`${API}/books/v3/estimates/${estId}?organization_id=948194936`, { headers: h })).json()).estimate) || {};
+  if (!['sent', 'accepted', 'invoiced'].includes(e.status)) return { skip: 'status ' + e.status };
+  if (!e.zcrm_potential_id) return { skip: 'no deal' };
+  const d = (((await (await fetch(`${API}/crm/v6/Deals/${e.zcrm_potential_id}?fields=Stage`, { headers: h })).json()).data) || [])[0] || {};
+  if (!EARLY_STAGES.has(d.Stage)) return { skip: 'deal stage ' + d.Stage };
+  const r = await (await fetch(`${API}/crm/v6/Deals`, { method: 'PUT', headers: h, body: JSON.stringify({ data: [{ id: e.zcrm_potential_id, Stage: 'Quoted' }] }) })).json();
+  return { ok: ((r.data || [])[0] || {}).status === 'success', deal: e.zcrm_potential_id, from: d.Stage };
+}
+
+async function quoteSentHook(request, env, ctx) {
+  if (request.method !== 'POST') return json2({ error: 'Method not allowed.' }, 405);
+  const key = request.headers.get('x-hook-key') || '';
+  if (!env.RIG_HOOK_KEY || key.length < 20 || key !== env.RIG_HOOK_KEY) return json2({ error: 'Not allowed.' }, 403);
+  let id = '';
+  const ct = request.headers.get('content-type') || '';
+  try {
+    if (ct.includes('json')) id = String((await request.json()).estimate_id || '');
+    else id = String((await request.formData()).get('estimate_id') || '');
+  } catch { /* fall through */ }
+  if (!/^\d{10,25}$/.test(id)) return json2({ error: 'Bad estimate id.' }, 400);
+  const run = quoteSent(id, env).then(r => { console.log('quote-sent', id, JSON.stringify(r)); return r; }, e => { console.log('quote-sent error', id, String(e)); return { error: String(e) }; });
+  ctx.waitUntil(run);
+  return json2({ accepted: true });
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.pathname === '/api/zoho/rig-case') return rigCaseHook(request, env, ctx);
+    if (url.pathname === '/api/zoho/quote-sent') return quoteSentHook(request, env, ctx);
     if (url.pathname === '/api/pay/start') {
       if (request.method !== 'POST') return json({ error: 'Method not allowed.' }, 405);
       try { return await startCheckout(request, env); } catch (e) { console.log('pay start error', String(e)); return json({ error: 'Something went wrong. Please call us.' }, 500); }
