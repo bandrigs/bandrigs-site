@@ -80,7 +80,7 @@ async function zohoToken(env) {
     method: 'POST',
     body: new URLSearchParams({ grant_type: 'refresh_token', client_id: env.ZOHO_CLIENT_ID, client_secret: env.ZOHO_CLIENT_SECRET, refresh_token: env.ZOHO_REFRESH_TOKEN }),
   });
-  const d = await r.json2().catch(() => ({}));
+  const d = await r.json().catch(() => ({}));
   if (!d.access_token) throw new Error('zoho token: ' + (d.error || r.status));
   await cache.put(key, new Response(d.access_token, { headers: { 'cache-control': 'max-age=3000' } }));
   return d.access_token;
@@ -166,16 +166,23 @@ async function convertCase(caseId, env) {
   return { ok: true, deal: deal.id, made, lead: lead ? lead.id : null };
 }
 
+// Zoho doesn't always label its webhook body: accept JSON, a form, or the query string, whatever the content-type says.
+async function readId(request, name) {
+  const fromQuery = new URL(request.url).searchParams.get(name);
+  if (fromQuery) return String(fromQuery).trim();
+  const raw = await request.text().catch(() => '');
+  try { const j = JSON.parse(raw); if (j && j[name] != null) return String(j[name]).trim(); } catch { /* not JSON */ }
+  const f = new URLSearchParams(raw).get(name);
+  if (f) return String(f).trim();
+  console.log('readId: no ' + name + ' in body', (request.headers.get('content-type') || '') + ' ' + raw.slice(0, 200));
+  return '';
+}
+
 async function rigCaseHook(request, env, ctx) {
   if (request.method !== 'POST') return json2({ error: 'Method not allowed.' }, 405);
   const key = request.headers.get('x-hook-key') || '';
   if (!env.RIG_HOOK_KEY || key.length < 20 || key !== env.RIG_HOOK_KEY) return json2({ error: 'Not allowed.' }, 403);
-  let caseId = '';
-  const ct = request.headers.get('content-type') || '';
-  try {
-    if (ct.includes('json')) caseId = String((await request.json2()).case_id || '');
-    else caseId = String((await request.formData()).get('case_id') || '');
-  } catch { /* fall through */ }
+  const caseId = await readId(request, 'case_id');
   if (!/^\d{10,25}$/.test(caseId)) return json2({ error: 'Bad case id.' }, 400);
   const sync = new URL(request.url).searchParams.get('wait') === '1';
   const run = convertCase(caseId, env).then(r => { console.log('rig-case', caseId, JSON.stringify(r)); return r; }, e => { console.log('rig-case error', caseId, String(e)); return { error: String(e) }; });
@@ -204,12 +211,7 @@ async function quoteSentHook(request, env, ctx) {
   if (request.method !== 'POST') return json2({ error: 'Method not allowed.' }, 405);
   const key = request.headers.get('x-hook-key') || '';
   if (!env.RIG_HOOK_KEY || key.length < 20 || key !== env.RIG_HOOK_KEY) return json2({ error: 'Not allowed.' }, 403);
-  let id = '';
-  const ct = request.headers.get('content-type') || '';
-  try {
-    if (ct.includes('json')) id = String((await request.json()).estimate_id || '');
-    else id = String((await request.formData()).get('estimate_id') || '');
-  } catch { /* fall through */ }
+  const id = await readId(request, 'estimate_id');
   if (!/^\d{10,25}$/.test(id)) return json2({ error: 'Bad estimate id.' }, 400);
   const run = quoteSent(id, env).then(r => { console.log('quote-sent', id, JSON.stringify(r)); return r; }, e => { console.log('quote-sent error', id, String(e)); return { error: String(e) }; });
   ctx.waitUntil(run);
