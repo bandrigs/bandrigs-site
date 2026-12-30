@@ -191,13 +191,15 @@ function rig() { const p = spec(), M = S.mixes, wl = M.filter(m=>m.rf==='wireles
   const st = wl.filter(m=>m.st==='stereo').length, mo = wl.filter(m=>m.st==='mono').length, tx = st + Math.ceil(mo/2), share = Math.floor(mo/2);
   const wired = M.filter(m=>m.rf==='wired').length, N = p.N, tracks = (S.n.tracks||0) > 0 && S.redundant===true;
   const fohN = S.foh==='all' ? N : S.foh==='some' ? N-exOf(p.ch).length : 0;
-  // Ken's rules (Dec 13 2026): WING Rack has 24 local inputs. One rack and 24 or fewer inputs: no stage box, two DN4816-O.
+  // Ken's rules (Dec 13 2026): WING Rack has 24 local inputs. One rack and 24 or fewer inputs: no stage box (DN4816-O count: see dn below).
   // Two racks (or stage box at the drums): one Behringer S16 + one DN4816-O. Never an S32.
   const two = S.rack==='split', drum = S.rack==='drum';
   const box = (two || drum || N>24) ? 's16' : '';
   const boxOuts = box ? 8 : 0;
   const outsNeeded = M.reduce((a,m)=>a+(m.st==='stereo'?2:1),0) + (S.foh==='rig'?2:0) + fohN;
-  const dn = (two || drum) && N<=24 ? 1 : 2; // Ken: over 24 inputs always gets two DN4816-O
+  // Ken Dec 30: one DN4816-O unless the outputs run out. WING Rack has 8 local outputs (+8 on an S16), each DN4816-O adds 16.
+  // Over 24 inputs still gets two (Ken, Dec 13).
+  const dn = Math.max(N>24 ? 2 : 1, Math.ceil(Math.max(0, outsNeeded - 8 - boxOuts)/16));
   // antenna combiner (Ken, Dec 13): default none; or Shure PA421B/PA821B (also powers the transmitters) / RF Venue COMB4/6/8
   const comb = !tx ? '' : S.comb==='rfv' ? (tx>6?'comb8':tx>4?'comb6':'comb4') : S.comb==='shure' ? (tx>4?'pa821':'pa421') : '';
   const notes = []; if (tx>8) notes.push(`${tx} transmitters is past one combiner: The Signature, custom RF plan.`); if (N>40) notes.push('Over 40 inputs: custom build.'); if (outsNeeded>8+boxOuts+16*dn) notes.push(`${outsNeeded} outputs needed: more than this rig has, custom build.`); if (tx===4 && !comb) notes.push('Four transmitters: the RF Venue COMB4CPB is a strong add-on for crowded venues.');
