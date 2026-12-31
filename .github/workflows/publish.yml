@@ -1,0 +1,50 @@
+name: Publish BandRigs
+on:
+  push:
+    branches: [production]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bandrigs-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.repository == 'bandrigs/bandrigs-site' && github.ref == 'refs/heads/production' && !github.event.deleted
+    environment: production
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Build and stage public files
+        shell: bash
+        run: |
+          node build.mjs
+          if diff -q <(git show HEAD:sitemap.xml | sed -E 's|<lastmod>[^<]*</lastmod>||g') <(sed -E 's|<lastmod>[^<]*</lastmod>||g' sitemap.xml); then
+            git restore -- sitemap.xml
+          fi
+          git ls-files -z -- 404.html _headers _routes.json _worker.js app.js assets call churches data.js favicon.svg guide index.html ken payment payment.js plan privacy rig-builder robots.txt sitemap.xml styles.css systems terms thanks |
+            rsync -a --no-links --from0 --files-from=- ./ "$RUNNER_TEMP/site/"
+          for file in index.html _worker.js _headers _routes.json rig-builder/index.html payment/index.html plan/index.html; do
+            test -s "$RUNNER_TEMP/site/$file"
+          done
+          npm install --prefix "$RUNNER_TEMP/cli" --no-audit --no-fund wrangler@4.177.0
+      - name: Confirm production still points to this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/production" --jq .object.sha)" = "$GITHUB_SHA"
+      - name: Publish to the existing Cloudflare Pages project
+        env:
+          CLOUDFLARE_ACCOUNT_ID: 670f9f726847c524c89adaa01eef8170
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          "${RUNNER_TEMP}/cli/node_modules/.bin/wrangler" pages deploy "$RUNNER_TEMP/site" \
+            --project-name bandrigs --branch main --commit-hash "$GITHUB_SHA" --commit-dirty=true
