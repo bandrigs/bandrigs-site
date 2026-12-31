@@ -113,6 +113,11 @@ figcaption.label{margin-top:var(--s3)}
 .two-col{display:grid;grid-template-columns:1fr 1fr;gap:var(--s8)}.two-col h2{font-size:32px}
 
 /* Gear */
+.equipment{list-style:none;padding:0;margin:0 0 var(--s4)}
+.equipment li{display:grid;grid-template-columns:3ch 1fr;gap:var(--s3);padding:var(--s2) 0;border-bottom:1px solid var(--line)}
+.equipment li span{font-family:var(--mono);color:var(--primary)}
+.two-col .extras+h2{margin-top:var(--s6)}
+.result .equipment{font-size:var(--fs-small)}
 .gear{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:var(--s5)}
 .gear-img{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r);aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;padding:var(--s4);margin-bottom:var(--s3)}
 .gear-img img{max-height:100%;width:auto;object-fit:contain}

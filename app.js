@@ -1,4 +1,4 @@
-import { packages, gear, recommend } from '/data.js?v=fbac6e7219';
+import { packages, gear, recommend } from '/data.js?v=a3e9e9d0a0';
 
 const KEY = 'bandrigs-finder';
 const arrow = '<span aria-hidden="true" class="arr"><svg class="tri" viewBox="0 0 10 12" width="9" height="11" aria-hidden="true"><path d="M0 0 10 6 0 12Z" fill="currentColor"/></svg></span>';
@@ -86,11 +86,16 @@ if (finder) {
     const key = recommend({ ...a, goal: a.goal === 'unsure' ? 'monitoring' : a.goal });
     const p = packages[key];
     const why = [];
-    why.push(`${a.people} personal in-ear ${a.people === 1 ? 'mix' : 'mixes'}${a.people > 1 ? ', one for each player who wants one' : ''}`);
-    if (a.move === 'none') why.push('All wired, which keeps the cost down');
-    else if (a.move === 'all') why.push('Wireless in-ears for everyone');
-    else if (a.move === 'some') why.push('Wireless for the players who move, wired for the rest');
-    else why.push('We’ll help you decide what should be wireless');
+    if (p.equipment) {
+      why.push('Four wireless in-ear mixes with the RF Venue COMB4CPB antenna kit');
+      if (a.people > 4) why.push(`You asked for ${a.people} mixes. We’ll quote the additional mixes separately.`);
+    } else {
+      why.push(`${a.people} personal in-ear ${a.people === 1 ? 'mix' : 'mixes'}${a.people > 1 ? ', one for each player who wants one' : ''}`);
+      if (a.move === 'none') why.push('All wired, which keeps the cost down');
+      else if (a.move === 'all') why.push('Wireless in-ears for everyone');
+      else if (a.move === 'some') why.push('Wireless for the players who move, wired for the rest');
+      else why.push('We’ll help you decide what should be wireless');
+    }
     if (key === 'compact') why.push('A WING Rack mixer and Midas DL8 stage box, so you can run your own sound');
     else if (key === 'band') why.push('A WING Rack mixer and Midas DL16 stage box, with four wireless in-ear mixes included');
     else if (a.goal === 'everything') why.push('A digital mixer for your main mix, in the same rack');
@@ -99,8 +104,8 @@ if (finder) {
     return `<div class="result"><p class="label">We’d start with</p><h3 class="r-name" tabindex="-1">${p.name}</h3><p class="rig-sub">${esc(p.sub)}</p>
 <p class="r-price">${p.price ? `<span class="label">Starting at</span> ${p.price}` : '<span class="label">Price</span> Custom quote after a free gear review'}</p>
 <ul class="ticks">${why.map(w => `<li>${esc(w)}</li>`).join('')}</ul>
-<p class="small muted">Typical gear: ${p.gear.map(g => gear[g].name).join(', ')}.</p>
-${key === 'band' && a.goal === 'everything' ? `<p class="small muted">Running the main speakers too? <a href="/systems/complete/">${packages.complete.name}</a>, our complete live rig, adds front-of-house mixing and splitting from ${packages.complete.price}.</p>` : ''}
+${p.equipment ? `<details><summary>Included equipment</summary><ul class="equipment">${p.equipment.map(([qty, name]) => `<li><span>${qty}×</span> ${esc(name)}</li>`).join('')}</ul></details>` : `<p class="small muted">Typical gear: ${p.gear.map(g => gear[g].name).join(', ')}.</p>`}
+${key === 'band' && a.goal === 'everything' ? `<p class="small muted">Running the main speakers too? <a href="/systems/complete/">${packages.complete.name}</a> includes two Midas DN4816-O units and the RF Venue COMB4CPB antenna kit from ${packages.complete.price}.</p>` : ''}
 <div class="f-actions"><a class="btn btn-primary" href="/plan/?system=${key}">Plan this rig ${arrow}</a><a class="quiet" href="/systems/${key}/">What’s included ${arrow}</a></div>
 <button type="button" class="link-btn" data-restart>Start over</button></div>`;
   };

@@ -1,7 +1,9 @@
 // Shared by build.mjs (static pages) and app.js (rig finder and planning form).
 export const order = ['compact', 'band', 'complete', 'upgrade', 'custom'];
+const usd = amount => '$' + amount.toLocaleString('en-US');
+const centerStageAmount = 8995;
 const headlinerAmount = 11995;
-const headlinerPrice = '$' + headlinerAmount.toLocaleString('en-US');
+const headlinerPrice = usd(headlinerAmount);
 
 export const packages = {
   compact: {
@@ -17,10 +19,10 @@ export const packages = {
     gear: ['wing', 'psm300'],
   },
   band: {
-    name: 'The CenterStage', sub: 'Full Band Rig', for: 'Bands of 3 to 6 · 4 wireless included, 5–6 extra', price: '$10,295', amount: 10295,
+    name: 'The CenterStage', sub: 'Full Band Rig', for: 'Bands of 3 to 6 · 4 wireless included, 5–6 extra', price: usd(centerStageAmount), amount: centerStageAmount,
     headline: 'Every player hears their own mix.',
     summary: 'Built for bands of 3 to 6. Four players get their own wireless in-ear mix (add two more for a six-piece), the whole band plugs into one stage box, and you run it all from a tablet. One rolling rack, the same setup every night.',
-    meta: 'The CenterStage, a full band in-ear rig from $10,295 for bands of 3 to 6: Behringer WING Rack, Midas DL16 stage box, four Shure PSM 300 wireless in-ears and Furman power in one rolling rack, built by BandRigs.',
+    meta: `The CenterStage, a full band in-ear rig from ${usd(centerStageAmount)} for bands of 3 to 6: Behringer WING Rack, Midas DL16 stage box, four Shure PSM 300 wireless in-ears and Furman power in one rolling rack, built by BandRigs.`,
     includes: ['Mix plan: who hears what, and how it connects', 'Your mixer, stage box and wireless in-ears racked together', 'Four wireless in-ear systems, one mix per player', 'Wi-Fi router so each player can adjust their mix from a phone', 'Wired, labeled and tested, with saved starting mixes', 'Setup guide and a walkthrough with your band'],
     fit: ['Your band has 3 to 6 players', 'Your band uses wedges and nobody can hear', 'Each player wants a different mix', 'You want load-in to be the same every night', 'You may want to add an A/B splitter snake for FOH later'],
     rig: ['rack12', 'furman', 'wing', 'router', 'dl16', 'psm300band'],
@@ -30,12 +32,25 @@ export const packages = {
   complete: {
     name: 'The Headliner', sub: 'Complete Live Rig', for: 'Bands that run their own sound', price: headlinerPrice, amount: headlinerAmount,
     headline: 'Mixing and in-ears in one road case.',
-    summary: 'Your front-of-house mix, every in-ear mix and your stage connections, built into one rack around a digital mixer.',
-    meta: `The Headliner, a complete live mixing and in-ear rig for bands, from ${headlinerPrice}. WING Rack, stage box and in-ears in one road case, built by BandRigs.`,
-    includes: ['Full plan: inputs, outputs, in-ear mixes and venue hand-off', 'Rack layout, routing, power and cabling', 'Digital mixer, stage box and in-ear systems, configured', 'Bench-tested as a complete system before delivery', 'Labels, setup guide and an operating walkthrough'],
+    summary: 'Run your front-of-house mix and four wireless in-ear mixes from a Behringer WING Rack. Four Shure PSM 300 transmitters share one RF Venue CP Beam antenna.',
+    meta: `The Headliner from ${headlinerPrice} includes a WING Rack, four Shure PSM 300 transmitters, Midas DL16, two DN4816-O units and the RF Venue COMB4CPB kit.`,
+    equipment: [
+      [1, 'Black Lion Audio PG-1 MkII power conditioner'],
+      [1, 'Behringer WING Rack digital mixer'],
+      [1, 'RF Venue COMBINE4 antenna combiner'],
+      [4, 'Shure PSM 300 (P3T) wireless in-ear transmitters'],
+      [1, 'Midas DL16 stage box'],
+      [2, 'Midas DN4816-O output units'],
+      [1, 'Rolling flight case'],
+      [1, 'RF Venue CP Beam directional antenna'],
+      [1, 'Tripod microphone stand'],
+      [1, 'Coaxial antenna cable'],
+    ],
+    kitNote: 'The RF Venue COMB4CPB kit includes the COMBINE4, CP Beam antenna and coaxial cable.',
+    highlights: ['Black Lion Audio PG-1 MkII power conditioner', 'Midas DL16 stage box and two DN4816-O output units', 'RF Venue COMB4CPB antenna kit and tripod mic stand'],
+    includes: ['A plan for your inputs, outputs, in-ear mixes and venue connections', 'Rack assembly, wiring and labeling', 'Mixer routing and wireless setup', 'Bench testing of the complete system', 'A setup guide and a walkthrough with your band'],
     fit: ['You run your own sound at most gigs', 'You want one case instead of a pile of gear', 'You want the same show at every venue'],
-    upgrades: ['rfpack', 'tracks', 'support'],
-    gear: ['wing', 's16', 'dn4816', 'psm300'],
+    upgrades: ['tracks', 'support'],
   },
   upgrade: {
     name: 'The Encore', sub: 'Upgrade Your Rig', for: 'Bands with gear already', price: '', amount: 0,

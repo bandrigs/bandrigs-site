@@ -23,9 +23,11 @@ const BOOK_CALL = 'https://sales-bandrigs86.zohobookings.com/5021055000000048006
 const arrow = '<span aria-hidden="true" class="arr"><svg class="tri" viewBox="0 0 10 12" width="9" height="11" aria-hidden="true"><path d="M0 0 10 6 0 12Z" fill="currentColor"/></svg></span>';
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
+const headlinerImage = '/assets/hero-wing-cp-beam.webp';
+const headlinerAlt = 'The Headliner with a Behringer WING Rack, four Shure PSM 300 transmitters and an RF Venue CP Beam antenna on a tripod stand';
 const org = {
   '@context': 'https://schema.org', '@type': 'Organization', '@id': SITE + '/#org', name: 'BandRigs', url: SITE + '/',
-  logo: SITE + '/assets/logo.svg', image: SITE + '/assets/og.jpg', email: EMAIL, telephone: TEL,
+  logo: SITE + '/assets/logo.svg', image: SITE + headlinerImage, email: EMAIL, telephone: TEL,
   description: 'BandRigs designs and builds custom live mixing and in-ear monitor rack systems for artists and bands anywhere in the US.', areaServed: { '@type': 'Country', name: 'United States' },
   sameAs: ['https://www.youtube.com/@bandrigs', 'https://www.instagram.com/bandrigs/', 'https://www.tiktok.com/@bandrigschannel'],
 };
@@ -40,6 +42,7 @@ const gtag = path => `<script>(function(){var h=location.hostname;if(h!=='bandri
 
 function layout({ path, title, description, body, schema = [], image = '/assets/og.jpg', scripts = true, noindex = false }) {
   const url = SITE + path;
+  const [imageWidth, imageHeight] = image === headlinerImage ? [1536, 1024] : [1200, 630];
   const nav = [['/systems/', 'Rigs & pricing'], ['/#how', 'How it works'], ['/#faq', 'FAQ'], ['/payment/', 'Payment']];
   const ld = [org, ...schema].map(s => `<script type="application/ld+json">${JSON.stringify(s)}</script>`).join('');
   return `<!doctype html>
@@ -47,7 +50,7 @@ function layout({ path, title, description, body, schema = [], image = '/assets/
 ${gtag(path)}${metaPixel(path)}
 <title>${esc(title)}</title><meta name="description" content="${esc(description)}">${noindex ? '<meta name="robots" content="noindex">' : ''}
 <link rel="canonical" href="${url}"><meta name="theme-color" content="#0d0e10">
-<meta property="og:type" content="website"><meta property="og:site_name" content="BandRigs"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${SITE + image}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website"><meta property="og:site_name" content="BandRigs"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${SITE + image}"><meta property="og:image:width" content="${imageWidth}"><meta property="og:image:height" content="${imageHeight}"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
@@ -81,7 +84,8 @@ const servicesBlock = (tag = 'h2') => `<div class="services"><div class="section
 const EXTRAS = 'FOH splitting to the house system, antenna distribution and custom or upgraded earphones';
 const extrasNote = k => ['compact', 'band'].includes(k)
   ? `<p class="small muted extras">Not included in this rig: ${k === 'band' ? 'FOH splitting to the house system and custom or upgraded earphones' : EXTRAS}.${k === 'band' ? ' The RF Venue antenna pack is available as an upgrade below.' : ''} They are available on <a href="/systems/complete/">${packages.complete.name}</a> and <a href="/systems/custom/">${packages.custom.name}</a> rigs. Shipping and the support plan are extra.</p>`
-  : ['complete', 'custom'].includes(k) ? `<p class="small muted extras">Available with this rig and quoted for your show: ${EXTRAS}. Shipping and the support plan are extra.</p>` : '';
+  : k === 'complete' ? '<p class="small muted extras">We quote a split to the house console and custom or upgraded earphones separately. Shipping and the support plan are extra.</p>'
+  : k === 'custom' ? `<p class="small muted extras">Available with this rig and quoted for your show: ${EXTRAS}. Shipping and the support plan are extra.</p>` : '';
 const gearRow = keys => `<ul class="gear">${keys.map(k => { const g = gear[k]; return `<li><div class="gear-img"><img src="/assets/${g.image}" alt="${esc(g.name)}" loading="lazy" width="1100" height="${g.h}"></div><p class="label">${g.tag}</p><p class="gear-name">${g.name}</p><p class="small muted">${g.desc}</p></li>`; }).join('')}</ul>`;
 
 
@@ -121,6 +125,7 @@ const page = (path, opts) => pages.push({ path, noindex: opts.noindex, html: lay
 
 // Home
 page('/', {
+  image: headlinerImage,
   title: 'Custom In-Ear Monitor & Live Mixing Rigs for Artists | BandRigs',
   description: 'Custom in-ear monitor and live mixing rigs for artists and bands, designed and built by BandRigs. Answer 4 questions to find your rig. Rigs from $6,495.',
   schema: [faqSchema, { '@context': 'https://schema.org', '@type': 'Service', serviceType: 'Custom live sound and in-ear monitor rack design and build', provider: { '@id': SITE + '/#org' },
@@ -129,10 +134,10 @@ page('/', {
 <section class="hero hero-stage">
 <div class="wrap hero-inner">
 <figure class="hero-feature">
-<img class="hero-rack" src="/assets/hero-wing-cp-beam.webp"
-  srcset="/assets/hero-wing-cp-beam-m.webp 900w, /assets/hero-wing-cp-beam.webp 1536w"
+<img class="hero-rack" src="${headlinerImage}"
+  srcset="/assets/hero-wing-cp-beam-m.webp 900w, ${headlinerImage} 1536w"
   sizes="(max-width:720px) 100vw, min(60vw, 880px)" width="1536" height="1024" fetchpriority="high"
-  alt="BandRigs WING Rack with four Shure PSM 300 transmitters and an RF Venue CP Beam antenna on a stand">
+  alt="${esc(headlinerAlt)}">
 <figcaption class="hero-offer">
   <small class="label">2027 special</small>
   <strong>One rig for any gig</strong>
@@ -215,26 +220,42 @@ page('/systems/', {
   description: `Compare BandRigs rigs: The Troubadour solo and duo rig from ${packages.compact.price}, The CenterStage full band rig from ${packages.band.price}, The Headliner complete live rig from ${packages.complete.price}, plus The Encore upgrades and The Signature custom builds.`,
   schema: [crumbs([['Home', '/'], ['Rigs & pricing', '/systems/']])],
   body: `<section class="page-head"><div class="wrap"><h1>Pick a starting point.</h1><p class="lead">Every rig is designed around your lineup. Prices include the gear and the build. Shipping the finished rig to you is extra. We work with artists and bands anywhere in the US. You can also buy the gear yourself, have it drop shipped to us, and we build it at our <span class="nowrap">$125/hr</span> service rate, plus shipping back to you.</p><a class="quiet" href="/#finder">Not sure? Use the rig finder ${arrow}</a></div></section>
-<section class="section tight"><div class="wrap pkg-list">${order.map(k => { const p = packages[k]; return `<article class="pkg"><div class="pkg-main"><h2><a href="/systems/${k}/">${p.name}</a></h2>${rigSub(p, 'p')}<p class="label">${p.for}</p><p class="muted">${p.summary}</p>${priceLine(p)}</div><ul class="ticks">${p.includes.slice(0, 3).map(i => `<li>${i}</li>`).join('')}</ul><a class="btn btn-secondary" href="/systems/${k}/">Details ${arrow}</a></article>`; }).join('')}</div></section><section class="section tight"><div class="wrap">${servicesBlock()}</div></section>${ctaBand()}`,
+<section class="section tight"><div class="wrap pkg-list">${order.map(k => { const p = packages[k]; return `<article class="pkg"><div class="pkg-main"><h2><a href="/systems/${k}/">${p.name}</a></h2>${rigSub(p, 'p')}<p class="label">${p.for}</p><p class="muted">${p.summary}</p>${priceLine(p)}</div><ul class="ticks">${(p.highlights || p.includes.slice(0, 3)).map(i => `<li>${i}</li>`).join('')}</ul><a class="btn btn-secondary" href="/systems/${k}/">Details ${arrow}</a></article>`; }).join('')}</div></section><section class="section tight"><div class="wrap">${servicesBlock()}</div></section>${ctaBand()}`,
 });
 
 // Package pages
+function packagePhoto(k, p) {
+  if (k === 'complete') return `<figure class="pkg-photo"><img src="${headlinerImage}" srcset="/assets/hero-wing-cp-beam-m.webp 900w, ${headlinerImage} 1536w" sizes="(max-width:960px) 100vw, 568px" alt="${esc(headlinerAlt)}" width="1536" height="1024"><figcaption class="label">The Headliner · Complete Live Rig</figcaption></figure>`;
+  return p.photos ? `<figure class="pkg-photo"><img src="/assets/${p.photos.front[0]}" alt="Mockup of ${esc(p.name)} with all upgrades in a rolling rack case, front view" width="${p.photos.front[1]}" height="${p.photos.front[2]}"><figcaption class="label">Mockup · Shown with all upgrades</figcaption></figure>` : `<figure class="pkg-photo"><div class="gear-img"><img src="/assets/${gear[p.gear[0]].image}" alt="${esc(gear[p.gear[0]].name)}" width="1100" height="${gear[p.gear[0]].h}"></div><figcaption class="label">Typical gear · ${gear[p.gear[0]].name}</figcaption></figure>`;
+}
+
+function packageDetails(k, p) {
+  const fit = `<h2>A good fit if…</h2><ul class="ticks">${p.fit.map(i => `<li>${i}</li>`).join('')}</ul>`;
+  const build = `<ul class="ticks">${p.includes.map(i => `<li>${i}</li>`).join('')}</ul>${extrasNote(k)}`;
+  const columns = p.equipment
+    ? `<div><h2>Included equipment</h2><ul class="equipment">${p.equipment.map(([qty, name]) => `<li><span>${qty}×</span> ${esc(name)}</li>`).join('')}</ul><p class="small muted">${esc(p.kitNote)}</p></div>
+<div><h2>What we do before delivery</h2>${build}${fit}</div>`
+    : `<div><h2>What’s included</h2>${build}</div>
+<div>${fit}</div>`;
+  return `<section class="section tight"><div class="wrap two-col">${columns}</div></section>`;
+}
+
 for (const k of order) {
   const p = packages[k];
   page(`/systems/${k}/`, {
     title: `${fullName(p)}${p.price ? ` from ${p.price}` : ''} | BandRigs`,
     description: p.meta,
+    image: k === 'complete' ? headlinerImage : undefined,
     schema: [crumbs([['Home', '/'], ['Rigs & pricing', '/systems/'], [p.name, `/systems/${k}/`]]), { '@context': 'https://schema.org', '@type': 'Service', name: fullName(p), description: p.summary, provider: { '@id': SITE + '/#org' }, ...(p.amount ? { offers: { '@type': 'Offer', priceSpecification: { '@type': 'PriceSpecification', minPrice: p.amount, priceCurrency: 'USD' } } } : {}) }],
     body: `<section class="page-head pkg-head"><div class="wrap pkg-head-grid"><div>
 <nav class="crumbs" aria-label="Breadcrumb"><a href="/systems/">Rigs &amp; pricing</a> / <span>${p.name}</span></nav>
 <h1 class="pkg-title">${p.name}</h1>${rigSub(p, 'p')}<p class="pkg-tagline">${p.headline}</p><p class="label">${p.for}</p><p class="lead">${p.summary}</p>${priceLine(p)}
 <div class="actions"><a class="btn btn-primary" href="/plan/?system=${k}">Plan this rig ${arrow}</a><a class="btn btn-secondary" href="tel:${TEL}">Call ${PHONE}</a></div></div>
-${p.photos ? `<figure class="pkg-photo"><img src="/assets/${p.photos.front[0]}" alt="Mockup of ${esc(p.name)} with all upgrades in a rolling rack case, front view" width="${p.photos.front[1]}" height="${p.photos.front[2]}"><figcaption class="label">Mockup · Shown with all upgrades</figcaption></figure>` : `<figure class="pkg-photo"><div class="gear-img"><img src="/assets/${gear[p.gear[0]].image}" alt="${esc(gear[p.gear[0]].name)}" width="1100" height="${gear[p.gear[0]].h}"></div><figcaption class="label">Typical gear · ${gear[p.gear[0]].name}</figcaption></figure>`}</div></section>
-<section class="section tight"><div class="wrap two-col"><div><h2>What’s included</h2><ul class="ticks">${p.includes.map(i => `<li>${i}</li>`).join('')}</ul>${extrasNote(k)}</div>
-<div><h2>A good fit if…</h2><ul class="ticks">${p.fit.map(i => `<li>${i}</li>`).join('')}</ul></div></div></section>
+${packagePhoto(k, p)}</div></section>
+${packageDetails(k, p)}
 ${p.scene ? `<section class="section tight"><div class="wrap"><figure class="wide-shot"><img src="/assets/${p.scene.img}" alt="${esc(p.scene.alt)}" loading="lazy" width="${p.scene.w}" height="${p.scene.h}"><figcaption class="label">${p.scene.cap}</figcaption></figure></div></section>` : ''}
 ${p.rig ? `<section class="section tight"><div class="wrap"><div class="section-head"><h2>The basic rig</h2><p class="muted">What goes in the rack. Your rig price covers all of this gear and the build.</p></div>${pieceRow(p.rig, false)}</div></section>` : ''}
-${p.rig ? '' : `<section class="section tight"><div class="wrap"><div class="section-head"><h2>Gear we often start with</h2><p class="muted">Examples, not a fixed list. Your mix count, inputs and existing gear decide the final setup.</p></div>${gearRow(p.gear)}</div></section>`}
+${p.rig || p.equipment ? '' : `<section class="section tight"><div class="wrap"><div class="section-head"><h2>Gear we often start with</h2><p class="muted">Examples, not a fixed list. Your mix count, inputs and existing gear decide the final setup.</p></div>${gearRow(p.gear)}</div></section>`}
 ${p.upgrades ? `<section class="section tight"><div class="wrap"><div class="section-head"><h2>Popular upgrades</h2><p class="muted">Add any of these to your rig.</p></div>${pieceRow(p.upgrades)}${p.photos ? `<figure class="wide-shot mock-one"><img src="/assets/${p.photos.angle[0]}" alt="Mockup of ${esc(p.name)} in an open flight case on wheels" loading="lazy" width="${p.photos.angle[1]}" height="${p.photos.angle[2]}"></figure><p class="label mock-cap">Mockup · ${p.name} with all upgrades: PlayAUDIO1U playback, two Mac minis, the backlit name panel and the rolling flight case</p>` : ''}</div></section>` : ''}
 ${ctaBand()}`,
   });
@@ -539,7 +560,7 @@ ${guideForm('church')}</div></div></section>
 <section class="section tight"><div class="wrap"><div class="section-head"><p class="label">What’s inside</p><h2>Written for the people who set up on Sunday.</h2></div>
 <div class="guide-pages">
 <figure><img src="/assets/church-guide-anatomy.webp" alt="Guide page: how the pieces of a worship in-ear rig connect" loading="lazy" width="480" height="621"><figcaption class="label">How the pieces connect</figcaption></figure>
-<figure><img src="/assets/church-guide-sizing.webp" alt="Guide page: pick the rig that fits your worship team" loading="lazy" width="480" height="621"><figcaption class="label">Sizing for your team</figcaption></figure>
+<figure><img src="/assets/church-guide-sizing.webp?v=${ver('assets/church-guide-sizing.webp')}" alt="Guide page: pick the rig that fits your worship team" loading="lazy" width="480" height="621"><figcaption class="label">Sizing for your team</figcaption></figure>
 <figure><img src="/assets/church-guide-portable.webp" alt="Guide page: set up and torn down every week, a portable church walkthrough" loading="lazy" width="480" height="621"><figcaption class="label">Portable church walkthrough</figcaption></figure>
 </div></div></section>`,
 });
