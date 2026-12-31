@@ -1,5 +1,7 @@
-// Shared by build.mjs (static pages) and app.js (rig finder). Prices set by Ken, 2026-11-17.
+// Shared by build.mjs (static pages) and app.js (rig finder and planning form).
 export const order = ['compact', 'band', 'complete', 'upgrade', 'custom'];
+const headlinerAmount = 11995;
+const headlinerPrice = '$' + headlinerAmount.toLocaleString('en-US');
 
 export const packages = {
   compact: {
@@ -26,10 +28,10 @@ export const packages = {
     gear: ['wing', 'dl16', 'psm300'],
   },
   complete: {
-    name: 'The Headliner', sub: 'Complete Live Rig', for: 'Bands that run their own sound', price: '$11,500', amount: 11500,
+    name: 'The Headliner', sub: 'Complete Live Rig', for: 'Bands that run their own sound', price: headlinerPrice, amount: headlinerAmount,
     headline: 'Mixing and in-ears in one road case.',
     summary: 'Your front-of-house mix, every in-ear mix and your stage connections, built into one rack around a digital mixer.',
-    meta: 'The Headliner, a complete live mixing and in-ear rig for bands, from $11,500. WING Rack, stage box and in-ears in one road case, built by BandRigs.',
+    meta: `The Headliner, a complete live mixing and in-ear rig for bands, from ${headlinerPrice}. WING Rack, stage box and in-ears in one road case, built by BandRigs.`,
     includes: ['Full plan: inputs, outputs, in-ear mixes and venue hand-off', 'Rack layout, routing, power and cabling', 'Digital mixer, stage box and in-ear systems, configured', 'Bench-tested as a complete system before delivery', 'Labels, setup guide and an operating walkthrough'],
     fit: ['You run your own sound at most gigs', 'You want one case instead of a pile of gear', 'You want the same show at every venue'],
     upgrades: ['rfpack', 'tracks', 'support'],

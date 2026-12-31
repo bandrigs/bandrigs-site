@@ -13,7 +13,7 @@ const SOCIAL = [
 const socials = cls => `<div class="${cls}">${SOCIAL.map(([n, u, p]) => `<a href="${u}" rel="noopener" target="_blank" aria-label="BandRigs on ${n}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">${p}</svg></a>`).join('')}</div>`;
 const SITE = 'https://bandrigs.com';
 // Cache-busting: browsers keep CSS/JS for hours, so each asset URL carries a hash of its content.
-const ver = (...files) => createHash('sha256').update(files.map(f => readFileSync(f)).join('')).digest('hex').slice(0, 10);
+const ver = (...files) => createHash('sha256').update(Buffer.concat(files.map(f => readFileSync(f)))).digest('hex').slice(0, 10);
 const DATA_V = ver('data.js');
 { const src = readFileSync('app.js', 'utf8'); const out = src.replace(/from '\/data\.js(\?v=[0-9a-f]+)?'/, `from '/data.js?v=${DATA_V}'`); if (out !== src) writeFileSync('app.js', out); }
 const CSS_V = ver('styles.css'), APP_V = ver('app.js');
@@ -136,7 +136,7 @@ page('/', {
 <figcaption class="hero-offer">
   <small class="label">2027 special</small>
   <strong>One rig for any gig</strong>
-  <span>Get the rig shown above for <b>$11,995</b>.</span>
+  <span>Get the rig shown above for <b>${packages.complete.price}</b>.</span>
 </figcaption>
 </figure>
 <div class="hero-copy">
@@ -212,7 +212,7 @@ function ctaBand() {
 // Systems overview
 page('/systems/', {
   title: 'In-Ear Monitor Rigs & Pricing for Bands | BandRigs',
-  description: 'Compare BandRigs rigs: The Troubadour solo and duo rig from $6,495, The CenterStage full band rig from $10,295, The Headliner complete live rig from $11,500, plus The Encore upgrades and The Signature custom builds.',
+  description: `Compare BandRigs rigs: The Troubadour solo and duo rig from ${packages.compact.price}, The CenterStage full band rig from ${packages.band.price}, The Headliner complete live rig from ${packages.complete.price}, plus The Encore upgrades and The Signature custom builds.`,
   schema: [crumbs([['Home', '/'], ['Rigs & pricing', '/systems/']])],
   body: `<section class="page-head"><div class="wrap"><h1>Pick a starting point.</h1><p class="lead">Every rig is designed around your lineup. Prices include the gear and the build. Shipping the finished rig to you is extra. We work with artists and bands anywhere in the US. You can also buy the gear yourself, have it drop shipped to us, and we build it at our <span class="nowrap">$125/hr</span> service rate, plus shipping back to you.</p><a class="quiet" href="/#finder">Not sure? Use the rig finder ${arrow}</a></div></section>
 <section class="section tight"><div class="wrap pkg-list">${order.map(k => { const p = packages[k]; return `<article class="pkg"><div class="pkg-main"><h2><a href="/systems/${k}/">${p.name}</a></h2>${rigSub(p, 'p')}<p class="label">${p.for}</p><p class="muted">${p.summary}</p>${priceLine(p)}</div><ul class="ticks">${p.includes.slice(0, 3).map(i => `<li>${i}</li>`).join('')}</ul><a class="btn btn-secondary" href="/systems/${k}/">Details ${arrow}</a></article>`; }).join('')}</div></section><section class="section tight"><div class="wrap">${servicesBlock()}</div></section>${ctaBand()}`,
@@ -495,7 +495,7 @@ ${guideForm()}</div></div></section>
 <section class="section tight"><div class="wrap"><div class="section-head"><p class="label">What’s inside</p><h2>A field guide, not a sales pitch.</h2></div>
 <div class="guide-pages">
 <figure><img src="/assets/guide-anatomy.webp" alt="Guide page: how the pieces of an in-ear rig connect" loading="lazy" width="480" height="621"><figcaption class="label">How the pieces connect</figcaption></figure>
-<figure><img src="/assets/guide-sizing.webp" alt="Guide page: pick the rig that fits your act" loading="lazy" width="480" height="621"><figcaption class="label">Sizing for your lineup</figcaption></figure>
+<figure><img src="/assets/guide-sizing.webp?v=${ver('assets/guide-sizing.webp')}" alt="Guide page: pick the rig that fits your act" loading="lazy" width="480" height="621"><figcaption class="label">Sizing for your lineup</figcaption></figure>
 <figure><img src="/assets/guide-showday.webp" alt="Guide page: show-day setup tips and load-in checklist" loading="lazy" width="480" height="621"><figcaption class="label">Show-day tips &amp; checklist</figcaption></figure>
 </div>
 <p class="guide-alt muted">Leading a worship team? <a href="/churches/guide/">Get the church edition, The Ideal Worship Rig ${arrow}</a></p></div></section>`,
