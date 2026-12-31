@@ -181,7 +181,8 @@ figcaption.label{margin-top:var(--s3)}
   mask-composite:intersect}
 .hero-stage .hero-copy{grid-column:1;grid-row:1;padding:var(--s8) 0}
 .hero-stage h1{font-size:clamp(52px,7.2vw,92px);line-height:.95;max-width:none;margin-bottom:var(--s5)}
-.hero-eyebrow{color:var(--primary);display:flex;align-items:center;gap:10px}
+.hero-eyebrow{color:var(--primary);display:flex;align-items:center;gap:10px;margin-bottom:var(--s3)}
+.hero-price{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:var(--s5) 0}.hero-price strong{font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:clamp(40px,4.4vw,56px);line-height:1;color:#fff}.hero-price .price-note{flex-basis:100%;font-size:var(--fs-small);color:#c4ccd6}
 
 .hero-stage .lead{color:#d3d9e0;max-width:34ch}
 .hero-tag{margin-top:var(--s6);font-size:var(--fs-small)}.hero-tag strong{font-weight:600}

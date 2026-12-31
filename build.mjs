@@ -134,10 +134,12 @@ page('/', {
   alt="BandRigs WING Rack with four Shure PSM 300 transmitters and an RF Venue CP Beam antenna on a stand">
 <div class="hero-copy">
 
-<h1>Your sound.<br>Your stage.<br>Your BandRig.</h1>
-<p class="lead">Custom in-ear monitor and live mixing rigs, built around how your band plays. Answer four quick questions to find your starting point.</p>
-<div class="actions"><a class="btn btn-primary" href="#finder">Find my rig ${arrow}</a><a class="btn btn-secondary" href="/systems/">See rigs &amp; pricing</a></div>
-<p class="hero-tag"><strong>Less setup. More show.</strong><br><span class="muted">Gear and build from $6,495 · Artists &amp; Bands anywhere in the US</span></p>
+<p class="label hero-eyebrow">The featured BandRig</p>
+<h1>Everything<br>in this rack.<br>One price.</h1>
+<p class="lead">A 48-channel Behringer WING Rack. Wireless Shure in-ears for up to 8 players. Midas stage connections and an RF Venue antenna. Built, wired and ready to roll on stage.</p>
+<p class="hero-price"><span class="label">Sale price</span> <strong>$11,995</strong><span class="price-note">Gear and build included, plus shipping</span></p>
+<div class="actions"><a class="btn btn-primary" href="/plan/">Get this rig ${arrow}</a><a class="btn btn-secondary" href="#finder">Find my rig</a></div>
+<p class="hero-tag"><strong>Your sound. Your stage. Your BandRig.</strong><br><span class="muted">Other rigs from $6,495 · Artists &amp; Bands anywhere in the US</span></p>
 </div></div>
 
 </section>
