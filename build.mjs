@@ -25,6 +25,19 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 
 const headlinerImage = '/assets/hero-wing-cp-beam.webp';
 const headlinerAlt = 'The Headliner with a Behringer WING Rack, four Shure PSM 300 transmitters and an RF Venue CP Beam antenna on a tripod stand';
+const rigPhotos = {
+  band: {
+    image: '/assets/centerstage-rig.webp', width: 1254, height: 1254,
+    small: '/assets/centerstage-rig-m.webp', smallWidth: 760,
+    alt: 'The CenterStage rolling rack with a Furman PL-8C, Behringer WING Rack, four Shure PSM 300 transmitters, Midas DL16 and MikroTik Wi-Fi router',
+    caption: 'The CenterStage · Full Band Rig mockup',
+  },
+  complete: {
+    image: headlinerImage, width: 1536, height: 1024,
+    small: '/assets/hero-wing-cp-beam-m.webp', smallWidth: 900,
+    alt: headlinerAlt, caption: 'The Headliner · Complete Live Rig',
+  },
+};
 const org = {
   '@context': 'https://schema.org', '@type': 'Organization', '@id': SITE + '/#org', name: 'BandRigs', url: SITE + '/',
   logo: SITE + '/assets/logo.svg', image: SITE + headlinerImage, email: EMAIL, telephone: TEL,
@@ -42,7 +55,7 @@ const gtag = path => `<script>(function(){var h=location.hostname;if(h!=='bandri
 
 function layout({ path, title, description, body, schema = [], image = '/assets/og.jpg', scripts = true, noindex = false }) {
   const url = SITE + path;
-  const [imageWidth, imageHeight] = image === headlinerImage ? [1536, 1024] : [1200, 630];
+  const { width: imageWidth = 1200, height: imageHeight = 630 } = Object.values(rigPhotos).find(photo => photo.image === image) || {};
   const nav = [['/systems/', 'Rigs & pricing'], ['/#how', 'How it works'], ['/#faq', 'FAQ'], ['/payment/', 'Payment']];
   const ld = [org, ...schema].map(s => `<script type="application/ld+json">${JSON.stringify(s)}</script>`).join('');
   return `<!doctype html>
@@ -225,7 +238,8 @@ page('/systems/', {
 
 // Package pages
 function packagePhoto(k, p) {
-  if (k === 'complete') return `<figure class="pkg-photo"><img src="${headlinerImage}" srcset="/assets/hero-wing-cp-beam-m.webp 900w, ${headlinerImage} 1536w" sizes="(max-width:960px) 100vw, 568px" alt="${esc(headlinerAlt)}" width="1536" height="1024"><figcaption class="label">The Headliner · Complete Live Rig</figcaption></figure>`;
+  const photo = rigPhotos[k];
+  if (photo) return `<figure class="pkg-photo"><img src="${photo.image}" srcset="${photo.small} ${photo.smallWidth}w, ${photo.image} ${photo.width}w" sizes="(max-width:960px) 100vw, 568px" alt="${esc(photo.alt)}" width="${photo.width}" height="${photo.height}"><figcaption class="label">${esc(photo.caption)}</figcaption></figure>`;
   return p.photos ? `<figure class="pkg-photo"><img src="/assets/${p.photos.front[0]}" alt="Mockup of ${esc(p.name)} with all upgrades in a rolling rack case, front view" width="${p.photos.front[1]}" height="${p.photos.front[2]}"><figcaption class="label">Mockup · Shown with all upgrades</figcaption></figure>` : `<figure class="pkg-photo"><div class="gear-img"><img src="/assets/${gear[p.gear[0]].image}" alt="${esc(gear[p.gear[0]].name)}" width="1100" height="${gear[p.gear[0]].h}"></div><figcaption class="label">Typical gear · ${gear[p.gear[0]].name}</figcaption></figure>`;
 }
 
@@ -245,7 +259,7 @@ for (const k of order) {
   page(`/systems/${k}/`, {
     title: `${fullName(p)}${p.price ? ` from ${p.price}` : ''} | BandRigs`,
     description: p.meta,
-    image: k === 'complete' ? headlinerImage : undefined,
+    image: rigPhotos[k]?.image,
     schema: [crumbs([['Home', '/'], ['Rigs & pricing', '/systems/'], [p.name, `/systems/${k}/`]]), { '@context': 'https://schema.org', '@type': 'Service', name: fullName(p), description: p.summary, provider: { '@id': SITE + '/#org' }, ...(p.amount ? { offers: { '@type': 'Offer', priceSpecification: { '@type': 'PriceSpecification', minPrice: p.amount, priceCurrency: 'USD' } } } : {}) }],
     body: `<section class="page-head pkg-head"><div class="wrap pkg-head-grid"><div>
 <nav class="crumbs" aria-label="Breadcrumb"><a href="/systems/">Rigs &amp; pricing</a> / <span>${p.name}</span></nav>
