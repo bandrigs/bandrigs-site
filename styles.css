@@ -181,8 +181,9 @@ figcaption.label{margin-top:var(--s3)}
   mask-image:linear-gradient(to right,transparent,#000 8%,#000 97%,transparent),linear-gradient(transparent,#000 4%,#000 94%,transparent);
   mask-composite:intersect}
 .hero-offer{display:grid;justify-items:center;gap:var(--s1);margin-top:var(--s3);line-height:1.2}
+.hero-offer .label{margin:0;color:var(--signal);letter-spacing:.14em}
 .hero-offer strong{font:600 clamp(30px,2.7vw,42px)/1.1 var(--display)}
-.hero-offer span{font-size:clamp(17px,1.35vw,21px);font-weight:500;color:#d3d9e0}
+.hero-offer span{padding:0 var(--s3);text-align:center;text-wrap:balance;font-size:clamp(16px,1.35vw,21px);font-weight:500;color:#d3d9e0}
 .hero-offer b{font:500 1.2em/1.25 var(--mono);color:var(--primary)}
 .hero-stage .hero-copy{grid-column:1;grid-row:1;padding:var(--s8) 0}
 .hero-stage h1{font-size:clamp(52px,7.2vw,92px);line-height:.95;max-width:none;margin-bottom:var(--s5)}

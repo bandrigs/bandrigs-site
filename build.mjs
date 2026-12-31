@@ -134,8 +134,9 @@ page('/', {
   sizes="(max-width:720px) 100vw, min(60vw, 880px)" width="1536" height="1024" fetchpriority="high"
   alt="BandRigs WING Rack with four Shure PSM 300 transmitters and an RF Venue CP Beam antenna on a stand">
 <figcaption class="hero-offer">
+  <small class="label">2027 special</small>
   <strong>One rig for any gig</strong>
-  <span>2027 special for <b>$11,995</b></span>
+  <span>Get the rig shown above for <b>$11,995</b>.</span>
 </figcaption>
 </figure>
 <div class="hero-copy">
