@@ -127,8 +127,12 @@ page('/', {
     offers: order.filter(k => packages[k].price).map(k => ({ '@type': 'Offer', name: fullName(packages[k]), url: `${SITE}/systems/${k}/`, priceSpecification: { '@type': 'PriceSpecification', minPrice: packages[k].amount, priceCurrency: 'USD' } })) }],
   body: `
 <section class="hero hero-stage">
-<picture class="hero-bg"><source media="(max-width:720px)" srcset="/assets/hero-rack-m.webp"><img src="/assets/hero-rack.webp" alt="BandRigs rack with a WING Rack mixer, Shure PSM 300 transmitters and stage boxes in a road case on a lit stage" width="1672" height="941" fetchpriority="high"></picture>
-<div class="wrap hero-inner"><div class="hero-copy">
+<div class="wrap hero-inner">
+<img class="hero-rack" src="/assets/hero-wing-cp-beam.webp"
+  srcset="/assets/hero-wing-cp-beam-m.webp 900w, /assets/hero-wing-cp-beam.webp 1536w"
+  sizes="(max-width:720px) 100vw, min(60vw, 880px)" width="1536" height="1024" fetchpriority="high"
+  alt="BandRigs WING Rack with four Shure PSM 300 transmitters and an RF Venue CP Beam antenna on a stand">
+<div class="hero-copy">
 
 <h1>Your sound.<br>Your stage.<br>Your BandRig.</h1>
 <p class="lead">Custom in-ear monitor and live mixing rigs, built around how your band plays. Answer four quick questions to find your starting point.</p>
