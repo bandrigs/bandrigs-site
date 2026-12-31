@@ -128,10 +128,16 @@ page('/', {
   body: `
 <section class="hero hero-stage">
 <div class="wrap hero-inner">
+<figure class="hero-feature">
 <img class="hero-rack" src="/assets/hero-wing-cp-beam.webp"
   srcset="/assets/hero-wing-cp-beam-m.webp 900w, /assets/hero-wing-cp-beam.webp 1536w"
   sizes="(max-width:720px) 100vw, min(60vw, 880px)" width="1536" height="1024" fetchpriority="high"
   alt="BandRigs WING Rack with four Shure PSM 300 transmitters and an RF Venue CP Beam antenna on a stand">
+<figcaption class="hero-offer">
+  <strong>One rig for any gig</strong>
+  <span>2027 special for <b>$11,995</b></span>
+</figcaption>
+</figure>
 <div class="hero-copy">
 
 <h1>Your sound.<br>Your stage.<br>Your BandRig.</h1>

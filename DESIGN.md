@@ -66,7 +66,7 @@ Radius: 4px for buttons, inputs and panels, 2px for tags. No shadows: depth come
 
 ## Imagery and icons
 
-- Home header: the BandRigs concept render of a loaded rack on stage (`/assets/hero-rack.webp`), chosen by Ken, no caption (Ken removed it 2026-11-18).
+- The homepage shows the WING Rack and CP Beam antenna together (`/assets/hero-wing-cp-beam.webp`). Keep the full image visible, with “One rig for any gig” and the 2027 special directly beneath it.
 - Everywhere else: manufacturer product shots on `--surface-2` backing, captioned with a mono label naming the gear. Do not use the rack photos in Dropbox Bandrigs/Images (IMG_07xx): Ken confirmed they are not BandRigs builds. Add real build photos only when Ken supplies them.
 - Manufacturer product shots only on `--surface-2` backing, for "typical gear".
 - Worship photos (Ken, 2026-11-20): `worship-live-service`, `worship-soundcheck`, `portable-church-soundcheck` in the home "Churches & worship teams" section; the sanctuary soundcheck also on The Signature page; all three on /churches/ (Dec 2026). Captions in mono labels.
